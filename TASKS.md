@@ -73,6 +73,14 @@ K=4 与 K=8 的四道短题对照见质量记录。默认保留 K=8。继续验�
 
 [最终 3 块配对](./build/qwen-q45k-lb3-final-paired/results.json) · [4 块回退对照](./build/qwen-q4k-lb4-paired/results.json) · [额外质量题配对](./build/qwen-q45k-lb3-extra-paired/results.json)
 
+### 继续排查结构性与带宽受限优化
+
+达到上述占用率优化后，继续尝试了五种结构改动，都没有超过固定 K=8 的默认配置。Q6_K 两阶段流水线把寄存器从 171 降到 159，输出一致，但四题同轮速度比中位数仅 +0.21%，且有正有负。把仓库已有的 gate/up/GLU 融合 MMQ 放开给 `mmq-few` 路径后，单轮目标计算约从 25.0 毫秒降到 24.8 毫秒，但改变了三题的输出序列，四题速度约从 -6.1% 到 +12.7%，不能作为稳定默认。把 `MMQ_FEW_NWARPS` 从 4 改成 2 后，技术解释从约 110 降到 75 tk/s。按行数阈值只对部分 Q4_K/Q5_K 矩阵启用 16 行分块，也不如全量启用。关闭 Q6_K 的 `mmq-few` 而改用常规 MMQ，技术解释从约 111 降到 95 tk/s。
+
+这些试验均已从源码撤销，默认配置仍为固定 K=8、Q4_K/Q5_K 16 行分块加 3 块驻留、MPI/OpenMP 搜索和双侧 GPU 贪心。`course_profile` 单轮计时显示，目标模型约 24.7～25.9 毫秒，草稿约 7.6～8.1 毫秒，注入和提交约 1.4 毫秒；当前瓶颈主要是目标模型的权重读取带宽，而不是主机端空等。
+
+[Q6_K 两阶段](./build/qwen-q6s2-paired/results.json) · [gate/up 融合](./build/qwen-fuse-mmq-few-paired/results.json) · [2 warp](./build/qwen-nwarps2-paired/results.json) · [按行数阈值](./build/qwen-nmt1-threshold-paired/results.json) · [常规 MMQ 对照](./build/qwen-noq6few-paired/results.json)
+
 ## Qwen 混合并行验收进度
 
 MPI 分片、OpenMP 局部归约、CPU 前瞻搜索、CUDA 目标验证和 Q4_K 激活寄存器复用已完成集成。4,512 个分支结果在各搜索模式下与单线程结果一致。服务端用同一 Qwen3.5-9B 权重、贪心采样、单槽和统一参数完成 100 次正式计时请求。
