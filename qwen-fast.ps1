@@ -43,6 +43,7 @@ $launchEnv = @{
     GGML_CUDA_COURSE_MMQ_L2_PREFETCH = $null
     GGML_CUDA_COURSE_MMQ_NMT1 = $null
     GGML_CUDA_COURSE_MMQ_Q6K_TALL = $null
+    GGML_CUDA_COURSE_FUSE_GATE_UP = $null
     GGML_CUDA_Q4K_REUSE = $null
 }
 if (-not $Plain) {
@@ -50,6 +51,7 @@ if (-not $Plain) {
     $launchEnv.LLAMA_COURSE_BATCH_GREEDY = '1'
     $launchEnv.LLAMA_COURSE_DFLASH_GPU_GREEDY = '1'
     $launchEnv.GGML_CUDA_COURSE_MMQ_NMT1 = '1'
+    $launchEnv.GGML_CUDA_COURSE_FUSE_GATE_UP = '1'
 }
 
 $originalEnv = @{}

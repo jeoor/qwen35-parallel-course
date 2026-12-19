@@ -81,6 +81,16 @@ K=4 与 K=8 的四道短题对照见质量记录。默认保留 K=8。继续验�
 
 [Q6_K 两阶段](./build/qwen-q6s2-paired/results.json) · [gate/up 融合](./build/qwen-fuse-mmq-few-paired/results.json) · [2 warp](./build/qwen-nwarps2-paired/results.json) · [按行数阈值](./build/qwen-nmt1-threshold-paired/results.json) · [常规 MMQ 对照](./build/qwen-noq6few-paired/results.json)
 
+### 自研 Q4_K 小批量 gate/up + SwiGLU 融合内核
+
+重新实现了一个专用的 `mmq-few` 融合内核，而不是启用已有的常规 MMQ 融合路径。Q4_K 的 up、gate 两路权重共享同一份激活片段，并使用双环加载，在核函数内直接计算 SwiGLU；省去 gate/up 中间张量的写回和一次内核启动。融合由 CUDA graph 阶段识别，默认只对小批量、Q4_K、8 列以上 16 列以内的路径生效，需要同时开启 `GGML_CUDA_COURSE_MMQ_NMT1=1` 和 `GGML_CUDA_COURSE_FUSE_GATE_UP=1`。`qwen-fast.ps1` 的非 `-Plain` 路径已默认开启。内核寄存器 226、无栈和局部内存溢出，共享内存从单路的 18 KiB 增至两路的 36 KiB。
+
+融合后的充分预热配对测试中，技术解释 111.48→112.03，中文实验说明 100.13→101.84，中文网络设备 64.14→64.70，英文 I/O 86.97→87.85 tk/s，单轮提速中位数约 +1.1%，四题完整 Token ID 与停止原因 8/8 一致；numeric、math、copy、rewrite 额外 4/4 一致。源码在 [mmq-few.cu](./llama.cpp/ggml/src/ggml-cuda/mmq-few.cu) 和 [fusion.cu](./llama.cpp/ggml/src/ggml-cuda/fusion.cu)，分支提交 `2b9b205d5`。
+
+后续 3 轮复测时笔记本切到电池供电，GPU 功率限制约 55 W 并触发降频，基线本身从约 110 降到约 85 tk/s，因此这轮数据不作为最终性能结论；需要接电源后再做一次三轮复测。已用开启融合的新 `qwen-fast.ps1` 做启动和简单聊天冒烟测试，服务就绪，`n_ctx=32768`，回复为 `OK`。
+
+[融合初测配对](./build/qwen-gate-up-paired/results.json) · [融合额外质量题](./build/qwen-gate-up-extra-paired/results.json) · [电池状态复测](./build/qwen-gate-up-paired2/results.json)
+
 ## Qwen 混合并行验收进度
 
 MPI 分片、OpenMP 局部归约、CPU 前瞻搜索、CUDA 目标验证和 Q4_K 激活寄存器复用已完成集成。4,512 个分支结果在各搜索模式下与单线程结果一致。服务端用同一 Qwen3.5-9B 权重、贪心采样、单槽和统一参数完成 100 次正式计时请求。

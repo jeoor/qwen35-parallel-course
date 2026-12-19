@@ -167,6 +167,7 @@ def main():
             env.pop("GGML_CUDA_COURSE_MMQ_PIPELINE3", None)
             env.pop("GGML_CUDA_COURSE_MMQ_L2_PREFETCH", None)
             env.pop("GGML_CUDA_COURSE_MMQ_NMT1", None)
+            env.pop("GGML_CUDA_COURSE_FUSE_GATE_UP", None)
             env.pop("GGML_CUDA_COURSE_MMQ_Q6K_TALL", None)
             if experiment == "gpu-l2":
                 env["GGML_CUDA_COURSE_MMQ_L2_PREFETCH"] = "1"
@@ -174,17 +175,20 @@ def main():
                 env["GGML_CUDA_COURSE_MMQ_PIPELINE3"] = "1"
             if experiment == "gpu-nmt1":
                 env["GGML_CUDA_COURSE_MMQ_NMT1"] = "1"
+            if experiment == "gpu-nmt1-gateup":
+                env["GGML_CUDA_COURSE_MMQ_NMT1"] = "1"
+                env["GGML_CUDA_COURSE_FUSE_GATE_UP"] = "1"
             if experiment == "gpu-q6tall":
                 env["GGML_CUDA_COURSE_MMQ_Q6K_TALL"] = "1"
-            if experiment in ("gpu", "gpu-both", "gpu-pipeline3", "gpu-l2", "gpu-nmt1", "gpu-q6tall"):
+            if experiment in ("gpu", "gpu-both", "gpu-pipeline3", "gpu-l2", "gpu-nmt1", "gpu-q6tall", "gpu-nmt1-gateup"):
                 env["LLAMA_COURSE_BATCH_GREEDY"] = "1"
-            if experiment in ("gpu-both", "gpu-pipeline3", "gpu-l2", "gpu-nmt1", "gpu-q6tall"):
+            if experiment in ("gpu-both", "gpu-pipeline3", "gpu-l2", "gpu-nmt1", "gpu-q6tall", "gpu-nmt1-gateup"):
                 env["LLAMA_COURSE_DFLASH_GPU_GREEDY"] = "1"
             if experiment in ("clone", "reference"):
                 env["LLAMA_COURSE_ALWAYS_CLONE_SAMPLER"] = "1"
             if experiment == "reference":
                 env["LLAMA_COURSE_DISABLE_FAST_GREEDY"] = "1"
-            if experiment not in ("", "clone", "reference", "gpu", "gpu-both", "gpu-pipeline3", "gpu-l2", "gpu-nmt1", "gpu-q6tall"):
+            if experiment not in ("", "clone", "reference", "gpu", "gpu-both", "gpu-pipeline3", "gpu-l2", "gpu-nmt1", "gpu-q6tall", "gpu-nmt1-gateup"):
                 raise ValueError(f"Unknown sampler variant: {experiment}")
             if mode == "plain-reuse":
                 env["GGML_CUDA_Q4K_REUSE"] = "1"
