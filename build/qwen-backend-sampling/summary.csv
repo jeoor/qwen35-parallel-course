@@ -1,0 +1,3 @@
+mode,case,repeats,decode_median,decode_min,decode_max,ratio_to_plain,total_ms,ttft_ms,exact_plain,exact_serial_search,exact_plain_trials,exact_serial_trials,text_checks,task_checks
+mpi-dflash-fixed,technical,3,103.89,99.42,105.26,,1960.34,107.52,0,0,0,0,0,0
+mpi-dflash-fixed,chinese,3,92.63,88.19,94.92,,2217.94,175.91,0,0,0,0,0,0

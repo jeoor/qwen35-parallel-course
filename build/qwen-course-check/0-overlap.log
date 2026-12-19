@@ -1,0 +1,14 @@
+course_search MPI ranks=3 worker_threads=2 mode=overlap
+0.00.101.501 I srv  llama_server: initializing ...
+0.00.101.533 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.103.242 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.117.738 I srv    load_model: loading model 'D:\AI\Models\huggingface\hub\models--unsloth--Qwen3.5-9B-GGUF\snapshots\3885219b6810b007914f3a7950a8d1b469d598a5\Qwen3.5-9B-Q4_K_M.gguf'
+0.01.155.983 W common_fit_params: failed to fit params to free device memory: n_gpu_layers already set by user to 99, abort
+0.02.210.215 E ggml_backend_cuda_buffer_type_alloc_buffer: allocating 4861.28 MiB on device 0: cudaMalloc failed: out of memory
+0.02.210.225 E ggml_backend_buft_alloc_buffer_n_default: failed to allocate CUDA0 buffer of size 5097424896
+0.02.303.665 E llama_model_load: error loading model: unable to allocate CUDA0 buffer
+0.02.303.684 E llama_model_load_from_file_impl: failed to load model
+0.02.303.695 E cmn  common_init_: failed to load model 'D:\AI\Models\huggingface\hub\models--unsloth--Qwen3.5-9B-GGUF\snapshots\3885219b6810b007914f3a7950a8d1b469d598a5\Qwen3.5-9B-Q4_K_M.gguf'
+0.02.303.697 E srv    load_model: failed to load model, 'D:\AI\Models\huggingface\hub\models--unsloth--Qwen3.5-9B-GGUF\snapshots\3885219b6810b007914f3a7950a8d1b469d598a5\Qwen3.5-9B-Q4_K_M.gguf'
+0.02.303.749 I srv   operator (): operator (): cleaning up before exit...
+0.02.310.855 E srv  server_run_i: exiting due to model loading error

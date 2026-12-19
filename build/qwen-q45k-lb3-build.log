@@ -1,0 +1,29 @@
+适用于 .NET Framework MSBuild 版本 18.11.1-1.26513.3+940033be3
+
+  cpp-httplib.vcxproj -> D:\Projects\prallal\build-base\vendor\cpp-httplib\Release\cpp-httplib.lib
+  ggml-base.vcxproj -> D:\Projects\prallal\build-base\bin\Release\ggml-base.dll
+  llama-common-base.vcxproj -> D:\Projects\prallal\build-base\common\Release\llama-common-base.lib
+  vendor-hash.vcxproj -> D:\Projects\prallal\build-base\vendor\hash\Release\vendor-hash.lib
+  vendor-wuffs.vcxproj -> D:\Projects\prallal\build-base\vendor\wuffs\Release\vendor-wuffs.lib
+  1>Provisioning UI assets
+  -- UI: HF stamp matches 'ggml-org/llama-ui|b13364', skipping HF fetch
+  -- UI: assets unchanged, skipping embedding
+  llama-ui.vcxproj -> D:\Projects\prallal\build-base\ui\apps\chat\Release\llama-ui.lib
+  ggml-cpu.vcxproj -> D:\Projects\prallal\build-base\bin\Release\ggml-cpu.dll
+  Compiling CUDA source file ..\..\..\..\llama.cpp\ggml\src\ggml-cuda\mmq-few.cu...
+  
+  D:\Projects\prallal\build-base\ggml\src\ggml-cuda>"C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.5\bin\nvcc.exe"  --use-local-env -ccbin "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\bin\HostX64\x64" -x cu   -I"D:\Projects\prallal\llama.cpp\ggml\src\ggml-cuda\.." -ID:\Projects\prallal\llama.cpp\ggml\src\..\include -I"C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.5\include" -I"C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.5\include"     --keep-dir ggml-cuda\x64\Release -use_fast_math -maxrregcount=0     --machine 64 --compile -forward-unknown-to-host-compiler -std=c++17 --generate-code=arch=compute_89,code=[compute_89,sm_89] -extended-lambda -compress-mode=size -Xcompiler="/EHsc -Ob2 /Zc:preprocessor"   -D_WINDOWS -DNDEBUG -DGGML_BACKEND_BUILD -DGGML_BACKEND_SHARED -D_CRT_SECURE_NO_WARNINGS -DGGML_SCHED_MAX_COPIES=4 -D_XOPEN_SOURCE=600 -DGGML_CUDA_USE_GRAPHS -DGGML_SHARED -D"CMAKE_INTDIR=\"Release\"" -Dggml_cuda_EXPORTS -D_WINDLL -D_MBCS -D"CMAKE_INTDIR=\"Release\"" -Dggml_cuda_EXPORTS -Xcompiler "/EHsc /W1 /nologo /O2 /FS   /MD " -Xcompiler "/Fdggml-cuda.dir\Release\vc145.pdb" -o ggml-cuda.dir\Release\mmq-few.obj "D:\Projects\prallal\llama.cpp\ggml\src\ggml-cuda\mmq-few.cu" 
+  mmq-few.cu
+    正在创建库 D:/Projects/prallal/build-base/ggml/src/ggml-cuda/Release/ggml-cuda.lib 和对象 D:/Projects/prallal/build-base/ggml/src/ggml-cuda/Release/ggml-cuda.exp
+  ggml-cuda.vcxproj -> D:\Projects\prallal\build-base\bin\Release\ggml-cuda.dll
+  ggml.vcxproj -> D:\Projects\prallal\build-base\bin\Release\ggml.dll
+C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Microsoft\VC\v180\Microsoft.CppBuild.targets(1150,5): warning MSB8027: 名为 llama.cpp 的两个或更多文件将生成到同一位置的输出。这会导致错误的生成结果。   调用的文件是 D:\Projects\prallal\llama.cpp\src\llama.cpp, D:\Projects\prallal\llama.cpp\src\models\llama.cpp。 [D:\Projects\prallal\build-base\src\llama.vcxproj]
+  llama.vcxproj -> D:\Projects\prallal\build-base\bin\Release\llama.dll
+  Auto build dll exports
+  Auto build dll exports
+  mtmd.vcxproj -> D:\Projects\prallal\build-base\bin\Release\mtmd.dll
+  llama-common.vcxproj -> D:\Projects\prallal\build-base\bin\Release\llama-common.dll
+  server-context.vcxproj -> D:\Projects\prallal\build-base\tools\server\Release\server-context.lib
+  Auto build dll exports
+  llama-server-impl.vcxproj -> D:\Projects\prallal\build-base\bin\Release\llama-server-impl.dll
+  llama-server.vcxproj -> D:\Projects\prallal\build-base\bin\Release\llama-server.exe

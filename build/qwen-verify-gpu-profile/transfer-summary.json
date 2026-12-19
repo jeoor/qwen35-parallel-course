@@ -1,0 +1,23 @@
+{
+  "dflash": {
+    "dtoh_copy_count": 1192,
+    "dtoh_bytes": 565181664,
+    "argmax_kernels": []
+  },
+  "dflash@gpu": {
+    "dtoh_copy_count": 1192,
+    "dtoh_bytes": 66557112,
+    "argmax_kernels": [
+      [
+        "argmax_f32_finish",
+        57,
+        65823
+      ],
+      [
+        "argmax_f32_partial",
+        57,
+        2097293
+      ]
+    ]
+  }
+}

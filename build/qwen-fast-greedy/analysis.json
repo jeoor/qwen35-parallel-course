@@ -1,0 +1,38 @@
+[
+  {
+    "mode": "mpi-dflash-fixed",
+    "case": "technical",
+    "repeats": 3,
+    "decode_median": 96.0,
+    "decode_min": 94.02,
+    "decode_max": 96.85,
+    "ratio_to_plain": "",
+    "total_ms": 2079.06,
+    "ttft_ms": 103.47,
+    "exact_plain": 0,
+    "exact_serial_search": 0,
+    "exact_plain_trials": 0,
+    "exact_serial_trials": 0,
+    "text_checks": 0,
+    "task_checks": 0,
+    "differences": []
+  },
+  {
+    "mode": "mpi-dflash-fixed",
+    "case": "chinese",
+    "repeats": 3,
+    "decode_median": 87.99,
+    "decode_min": 86.67,
+    "decode_max": 88.46,
+    "ratio_to_plain": "",
+    "total_ms": 2302.51,
+    "ttft_ms": 136.27,
+    "exact_plain": 0,
+    "exact_serial_search": 0,
+    "exact_plain_trials": 0,
+    "exact_serial_trials": 0,
+    "text_checks": 0,
+    "task_checks": 0,
+    "differences": []
+  }
+]

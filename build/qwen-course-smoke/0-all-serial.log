@@ -1,0 +1,17 @@
+course_search MPI ranks=3 worker_threads=2 mode=all-serial
+0.00.067.380 I srv  llama_server: initializing ...
+0.00.067.406 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.068.351 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.078.666 I srv    load_model: loading model 'D:\AI\Models\huggingface\hub\models--unsloth--Qwen3.5-9B-GGUF\snapshots\3885219b6810b007914f3a7950a8d1b469d598a5\Qwen3.5-9B-Q4_K_M.gguf'
+0.04.112.065 I cmn          init: llama threadpool init, n_threads = 4
+0.04.269.528 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 2048, kv_unified = 'false'
+0.04.277.175 I srv  server_run_i: model loaded
+0.04.277.324 I srv  server_on_li: listening on http://127.0.0.1:13250
+0.04.414.173 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+0.04.414.213 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+D:\Projects\prallal\llama.cpp\src\llama-context.cpp:3027: GGML_ASSERT(n_outputs_max <= cparams.n_outputs_max) failed
+[mpiexec@Kayros-PC] Error: Downstream from host Kayros-PC exited abnormally
+[mpiexec@Kayros-PC] Trying to close other downstreams
+[mpiexec@Kayros-PC] HYD_sock_write (..\windows\src\hydra_sock.c:387): write error (errno = 2)
+[mpiexec@Kayros-PC] wmain (mpiexec.c:2042): assert (pg->intel.exitcodes != NULL) failed
+[mpiexec@Kayros-PC] HYD_sock_write (..\windows\src\hydra_sock.c:387): write error (errno = 2)

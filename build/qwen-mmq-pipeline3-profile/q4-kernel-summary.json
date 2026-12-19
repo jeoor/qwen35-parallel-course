@@ -1,0 +1,54 @@
+{
+  "dflash@gpu-both": [
+    {
+      "kernel": "void mul_mat_q_few<(ggml_type)12, (int)1, (int)1, (bool)0, (bool)0, (bool)0>",
+      "launches": 139,
+      "total_ms": 13.653,
+      "mean_us": 98.225,
+      "registers": 244,
+      "shared_bytes": 36864
+    },
+    {
+      "kernel": "void mul_mat_q_few<(ggml_type)12, (int)2, (int)2, (bool)0, (bool)0, (bool)0>",
+      "launches": 9180,
+      "total_ms": 832.28,
+      "mean_us": 90.662,
+      "registers": 252,
+      "shared_bytes": 36864
+    },
+    {
+      "kernel": "void mul_mat_q_few<(ggml_type)12, (int)3, (int)1, (bool)0, (bool)0, (bool)0>",
+      "launches": 139,
+      "total_ms": 14.964,
+      "mean_us": 107.653,
+      "registers": 248,
+      "shared_bytes": 18432
+    }
+  ],
+  "dflash@gpu-pipeline3": [
+    {
+      "kernel": "void mul_mat_q_few<(ggml_type)12, (int)1, (int)1, (bool)0, (bool)0, (bool)1>",
+      "launches": 139,
+      "total_ms": 12.811,
+      "mean_us": 92.167,
+      "registers": 246,
+      "shared_bytes": 55296
+    },
+    {
+      "kernel": "void mul_mat_q_few<(ggml_type)12, (int)2, (int)2, (bool)0, (bool)0, (bool)1>",
+      "launches": 9180,
+      "total_ms": 866.894,
+      "mean_us": 94.433,
+      "registers": 253,
+      "shared_bytes": 55296
+    },
+    {
+      "kernel": "void mul_mat_q_few<(ggml_type)12, (int)3, (int)1, (bool)0, (bool)0, (bool)0>",
+      "launches": 139,
+      "total_ms": 14.253,
+      "mean_us": 102.537,
+      "registers": 248,
+      "shared_bytes": 18432
+    }
+  ]
+}

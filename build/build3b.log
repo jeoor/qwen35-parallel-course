@@ -1,0 +1,32 @@
+适用于 .NET Framework MSBuild 版本 18.11.1-1.26513.3+940033be3
+
+  cpp-httplib.vcxproj -> D:\Projects\prallal\build-base\vendor\cpp-httplib\Release\cpp-httplib.lib
+  ggml-base.vcxproj -> D:\Projects\prallal\build-base\bin\Release\ggml-base.dll
+  llama-common-base.vcxproj -> D:\Projects\prallal\build-base\common\Release\llama-common-base.lib
+  vendor-hash.vcxproj -> D:\Projects\prallal\build-base\vendor\hash\Release\vendor-hash.lib
+  vendor-wuffs.vcxproj -> D:\Projects\prallal\build-base\vendor\wuffs\Release\vendor-wuffs.lib
+  1>Provisioning UI assets
+  -- UI: downloading from b13364: https://huggingface.co/buckets/ggml-org/llama-ui/resolve/b13364/dist.tar.gz
+  ggml-cpu.vcxproj -> D:\Projects\prallal\build-base\bin\Release\ggml-cpu.dll
+  ggml-cuda.vcxproj -> D:\Projects\prallal\build-base\bin\Release\ggml-cuda.dll
+  ggml.vcxproj -> D:\Projects\prallal\build-base\bin\Release\ggml.dll
+C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Microsoft\VC\v180\Microsoft.CppBuild.targets(1150,5): warning MSB8027: 名为 llama.cpp 的两个或更多文件将生成到同一位置的输出。这会导致错误的生成结果。   调用的文件是 D:\Projects\prallal\llama.cpp\src\llama.cpp, D:\Projects\prallal\llama.cpp\src\models\llama.cpp。 [D:\Projects\prallal\build-base\src\llama.vcxproj]
+  llama.vcxproj -> D:\Projects\prallal\build-base\bin\Release\llama.dll
+  Auto build dll exports
+  mtmd.vcxproj -> D:\Projects\prallal\build-base\bin\Release\mtmd.dll
+  -- UI: download dist.tar.gz.sha256 from b13364 failed: "Timeout was reached"
+  -- UI: downloading from latest: https://huggingface.co/buckets/ggml-org/llama-ui/resolve/latest/dist.tar.gz
+  -- UI: download dist.tar.gz.sha256 from latest failed: "Timeout was reached"
+  -- UI: HF download failed
+  CMake Warning at D:/Projects/prallal/llama.cpp/scripts/ui-assets.cmake:686 (message):
+    UI: no assets available - building without an embedded UI.  In a
+    disconnected environment, download the pre-built UI from a llama.cpp
+    release at https://github.com/ggml-org/llama.cpp/releases and extract to
+    ui/apps/chat/dist.
+  
+  -- UI: assets unchanged, skipping embedding
+  
+  llama-ui.vcxproj -> D:\Projects\prallal\build-base\ui\apps\chat\Release\llama-ui.lib
+  speculative.cpp
+  Auto build dll exports
+LINK : fatal error LNK1104: 无法打开文件“D:\Projects\prallal\build-base\bin\Release\llama-common.dll” [D:\Projects\prallal\build-base\common\llama-common.vcxproj]

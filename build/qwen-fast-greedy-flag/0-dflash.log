@@ -1,0 +1,239 @@
+0.00.067.522 I srv  llama_server: initializing ...
+0.00.067.553 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.068.726 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.077.664 I srv    load_model: loading model 'D:\AI\Models\huggingface\hub\models--unsloth--Qwen3.5-9B-GGUF\snapshots\3885219b6810b007914f3a7950a8d1b469d598a5\Qwen3.5-9B-Q4_K_M.gguf'
+0.01.197.448 E llama_init_from_model: failed to initialize the context: dflash requires ctx_other to be set (this warning is normal during memory fitting)
+0.01.263.746 W operator (): failed to measure the memory of the extra model, fitting without it: failed to create llama_context from model
+0.05.118.379 I common_sampler_init: course_profile fast_greedy=0 has_bias=0 top_k=40 temp=0.800 backend_sampling=0
+0.05.146.897 I cmn          init: llama threadpool init, n_threads = 4
+0.05.266.215 I common_speculative_init_result: loading draft model 'D:\AI\Models\Qwen3.5-9B-DFlash\qwen3.5-9b-dflash-Q4_K_M.gguf'
+0.06.215.397 W llama_context: DFlash draft has no rope sections but the target uses M-RoPE, using [64, 0, 0, 0]
+0.06.224.232 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 2048, kv_unified = 'false'
+0.06.224.294 I common_speculative_impl_draft_dflash: adding speculative implementation 'draft-dflash'
+0.06.224.297 I common_speculative_impl_draft_dflash: - n_max=8, n_min=0, p_min=0.00
+0.06.224.298 I common_speculative_impl_draft_dflash: - block_size=16, mask_token_id=248077, n_extract=8
+0.06.224.337 I common_sampler_init: course_profile fast_greedy=0 has_bias=0 top_k=10 temp=0.800 backend_sampling=0
+0.06.224.666 I init: DFlash target features via device buffer
+0.06.265.892 I srv  server_run_i: model loaded
+0.06.266.055 I srv  server_on_li: listening on http://127.0.0.1:8534
+0.06.465.471 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+0.06.465.519 I common_sampler_init: course_profile fast_greedy=0 has_bias=0 top_k=1 temp=0.000 backend_sampling=0
+0.06.465.531 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+0.06.516.830 I slot       decode: id  0 | task 0 | course_profile target n=21 us=51022
+0.06.533.777 I spec      process: course_profile injection seq=0 n_chunk=21 us=16901
+0.06.533.818 I slot       decode: id  0 | task 0 | course_profile spec_process n=21 us=16981
+0.06.608.893 I slot       decode: id  0 | task 0 | course_profile target n=4 us=39408
+0.06.609.891 I spec      process: course_profile injection seq=0 n_chunk=4 us=978
+0.06.610.369 I slot       decode: id  0 | task 0 | course_profile spec_process n=4 us=1467
+0.06.634.446 I spec        draft: course_profile draft us=22680
+0.06.672.524 I slot       decode: id  0 | task 0 | course_profile target n=9 us=38005
+0.06.673.679 I spec      process: course_profile injection seq=0 n_chunk=9 us=1128
+0.06.674.161 I slot       decode: id  0 | task 0 | course_profile spec_process n=9 us=1626
+0.06.690.392 I spec        draft: course_profile draft us=13171
+0.06.722.914 I slot       decode: id  0 | task 0 | course_profile target n=9 us=32435
+0.06.724.078 I spec      process: course_profile injection seq=0 n_chunk=9 us=1144
+0.06.724.238 I slot       decode: id  0 | task 0 | course_profile spec_process n=9 us=1314
+0.06.735.697 I spec        draft: course_profile draft us=8905
+0.06.765.510 I slot       decode: id  0 | task 0 | course_profile target n=9 us=29756
+0.06.766.379 I spec      process: course_profile injection seq=0 n_chunk=9 us=845
+0.06.766.418 I slot       decode: id  0 | task 0 | course_profile spec_process n=9 us=900
+0.06.778.247 I spec        draft: course_profile draft us=9523
+0.06.809.119 I slot       decode: id  0 | task 0 | course_profile target n=9 us=30665
+0.06.809.579 I spec      process: course_profile injection seq=0 n_chunk=9 us=442
+0.06.809.765 I slot       decode: id  0 | task 0 | course_profile spec_process n=9 us=637
+0.06.823.354 I spec        draft: course_profile draft us=8919
+0.06.853.357 I slot       decode: id  0 | task 0 | course_profile target n=9 us=29867
+0.06.853.977 I spec      process: course_profile injection seq=0 n_chunk=9 us=592
+0.06.854.105 I slot       decode: id  0 | task 0 | course_profile spec_process n=9 us=732
+0.06.865.748 I spec        draft: course_profile draft us=9329
+0.06.895.286 I slot       decode: id  0 | task 0 | course_profile target n=9 us=29314
+0.06.896.099 I spec      process: course_profile injection seq=0 n_chunk=9 us=712
+0.06.896.230 I slot       decode: id  0 | task 0 | course_profile spec_process n=9 us=927
+0.06.909.912 I spec        draft: course_profile draft us=9057
+0.06.936.542 I slot       decode: id  0 | task 0 | course_profile target n=9 us=26547
+0.06.937.225 I spec      process: course_profile injection seq=0 n_chunk=9 us=649
+0.06.937.436 I slot       decode: id  0 | task 0 | course_profile spec_process n=9 us=872
+0.06.950.769 I spec        draft: course_profile draft us=8336
+0.06.977.645 I slot       decode: id  0 | task 0 | course_profile target n=9 us=26772
+0.06.978.391 I spec      process: course_profile injection seq=0 n_chunk=9 us=710
+0.06.978.592 I slot       decode: id  0 | task 0 | course_profile spec_process n=9 us=928
+0.06.989.629 I spec        draft: course_profile draft us=8311
+0.07.016.803 I slot       decode: id  0 | task 0 | course_profile target n=9 us=27079
+0.07.017.615 I spec      process: course_profile injection seq=0 n_chunk=9 us=781
+0.07.017.656 I slot       decode: id  0 | task 0 | course_profile spec_process n=9 us=841
+0.07.031.214 I spec        draft: course_profile draft us=9063
+0.07.059.262 I slot       decode: id  0 | task 0 | course_profile target n=9 us=27909
+0.07.059.779 I spec      process: course_profile injection seq=0 n_chunk=9 us=491
+0.07.059.830 I slot       decode: id  0 | task 0 | course_profile spec_process n=9 us=555
+0.07.069.916 I spec        draft: course_profile draft us=7946
+0.07.097.163 I slot       decode: id  0 | task 0 | course_profile target n=9 us=27182
+0.07.097.776 I spec      process: course_profile injection seq=0 n_chunk=9 us=583
+0.07.097.861 I slot       decode: id  0 | task 0 | course_profile spec_process n=9 us=683
+0.07.110.339 I spec        draft: course_profile draft us=8827
+0.07.137.303 I slot       decode: id  0 | task 0 | course_profile target n=9 us=26888
+0.07.137.891 I spec      process: course_profile injection seq=0 n_chunk=9 us=556
+0.07.137.926 I slot       decode: id  0 | task 0 | course_profile spec_process n=9 us=608
+0.07.153.011 I spec        draft: course_profile draft us=8414
+0.07.179.856 I slot       decode: id  0 | task 0 | course_profile target n=9 us=26770
+0.07.180.456 I spec      process: course_profile injection seq=0 n_chunk=9 us=577
+0.07.180.493 I slot       decode: id  0 | task 0 | course_profile spec_process n=9 us=629
+0.07.190.804 I spec        draft: course_profile draft us=8149
+0.07.216.735 I slot       decode: id  0 | task 0 | course_profile target n=9 us=25874
+0.07.217.192 I spec      process: course_profile injection seq=0 n_chunk=9 us=436
+0.07.217.225 I slot       decode: id  0 | task 0 | course_profile spec_process n=9 us=479
+0.07.226.625 I spec        draft: course_profile draft us=7842
+0.07.253.590 I slot       decode: id  0 | task 0 | course_profile target n=9 us=26914
+0.07.254.076 I spec      process: course_profile injection seq=0 n_chunk=9 us=470
+0.07.254.096 I slot       decode: id  0 | task 0 | course_profile spec_process n=9 us=499
+0.07.265.194 I spec        draft: course_profile draft us=7923
+0.07.291.218 I slot       decode: id  0 | task 0 | course_profile target n=9 us=25968
+0.07.292.146 I spec      process: course_profile injection seq=0 n_chunk=9 us=893
+0.07.292.323 I slot       decode: id  0 | task 0 | course_profile spec_process n=9 us=1084
+0.07.306.419 I spec        draft: course_profile draft us=8256
+0.07.332.602 I slot       decode: id  0 | task 0 | course_profile target n=9 us=25966
+0.07.333.402 I spec      process: course_profile injection seq=0 n_chunk=9 us=779
+0.07.333.428 I slot       decode: id  0 | task 0 | course_profile spec_process n=9 us=817
+0.07.345.180 I spec        draft: course_profile draft us=8698
+0.07.371.815 I slot       decode: id  0 | task 0 | course_profile target n=9 us=26473
+0.07.372.413 I spec      process: course_profile injection seq=0 n_chunk=9 us=570
+0.07.372.602 I slot       decode: id  0 | task 0 | course_profile spec_process n=9 us=770
+0.07.384.210 I spec        draft: course_profile draft us=8658
+0.07.410.311 I slot       decode: id  0 | task 0 | course_profile target n=9 us=25881
+0.07.410.978 I spec      process: course_profile injection seq=0 n_chunk=9 us=632
+0.07.411.194 I slot       decode: id  0 | task 0 | course_profile spec_process n=9 us=861
+0.07.426.736 I spec        draft: course_profile draft us=8415
+0.07.453.121 I slot       decode: id  0 | task 0 | course_profile target n=9 us=26289
+0.07.453.641 I spec      process: course_profile injection seq=0 n_chunk=9 us=495
+0.07.453.815 I slot       decode: id  0 | task 0 | course_profile spec_process n=9 us=680
+0.07.466.552 I spec        draft: course_profile draft us=7910
+0.07.493.567 I slot       decode: id  0 | task 0 | course_profile target n=9 us=26796
+0.07.494.090 I spec      process: course_profile injection seq=0 n_chunk=9 us=497
+0.07.494.284 I slot       decode: id  0 | task 0 | course_profile spec_process n=9 us=702
+0.07.503.674 I spec        draft: course_profile draft us=7861
+0.07.529.652 I slot       decode: id  0 | task 0 | course_profile target n=9 us=25757
+0.07.530.176 I spec      process: course_profile injection seq=0 n_chunk=9 us=503
+0.07.530.196 I slot       decode: id  0 | task 0 | course_profile spec_process n=9 us=537
+0.07.539.558 I spec        draft: course_profile draft us=7838
+0.07.566.009 I slot       decode: id  0 | task 0 | course_profile target n=9 us=26337
+0.07.566.550 I spec      process: course_profile injection seq=0 n_chunk=9 us=519
+0.07.566.582 I slot       decode: id  0 | task 0 | course_profile spec_process n=9 us=565
+0.07.576.866 I spec        draft: course_profile draft us=7977
+0.07.602.844 I slot       decode: id  0 | task 0 | course_profile target n=9 us=25898
+0.07.603.600 I spec      process: course_profile injection seq=0 n_chunk=9 us=733
+0.07.603.628 I slot       decode: id  0 | task 0 | course_profile spec_process n=9 us=775
+0.07.613.229 I spec        draft: course_profile draft us=7901
+0.07.638.944 I slot       decode: id  0 | task 0 | course_profile target n=9 us=25658
+0.07.639.427 I spec      process: course_profile injection seq=0 n_chunk=9 us=464
+0.07.639.469 I slot       decode: id  0 | task 0 | course_profile spec_process n=9 us=516
+0.07.649.289 I spec        draft: course_profile draft us=7869
+0.07.675.657 I slot       decode: id  0 | task 0 | course_profile target n=9 us=26255
+0.07.676.410 I spec      process: course_profile injection seq=0 n_chunk=9 us=734
+0.07.676.439 I slot       decode: id  0 | task 0 | course_profile spec_process n=9 us=776
+0.07.689.054 I spec        draft: course_profile draft us=7836
+0.07.715.769 I slot       decode: id  0 | task 0 | course_profile target n=9 us=26638
+0.07.716.282 I spec      process: course_profile injection seq=0 n_chunk=9 us=493
+0.07.716.317 I slot       decode: id  0 | task 0 | course_profile spec_process n=9 us=541
+0.07.730.038 I spec        draft: course_profile draft us=8256
+0.07.756.298 I slot       decode: id  0 | task 0 | course_profile target n=9 us=26016
+0.07.756.857 I spec      process: course_profile injection seq=0 n_chunk=9 us=539
+0.07.756.961 I slot       decode: id  0 | task 0 | course_profile spec_process n=9 us=655
+0.07.767.908 I spec        draft: course_profile draft us=8000
+0.07.794.409 I slot       decode: id  0 | task 0 | course_profile target n=9 us=26438
+0.07.794.876 I spec      process: course_profile injection seq=0 n_chunk=9 us=442
+0.07.795.024 I slot       decode: id  0 | task 0 | course_profile spec_process n=9 us=600
+0.07.807.368 I spec        draft: course_profile draft us=7871
+0.07.833.312 I slot       decode: id  0 | task 0 | course_profile target n=9 us=25730
+0.07.833.962 I spec      process: course_profile injection seq=0 n_chunk=9 us=632
+0.07.834.024 I slot       decode: id  0 | task 0 | course_profile spec_process n=9 us=699
+0.07.845.955 I spec        draft: course_profile draft us=8349
+0.07.871.958 I slot       decode: id  0 | task 0 | course_profile target n=9 us=25905
+0.07.872.954 I spec      process: course_profile injection seq=0 n_chunk=9 us=968
+0.07.873.055 I slot       decode: id  0 | task 0 | course_profile spec_process n=9 us=1083
+0.07.890.317 I spec        draft: course_profile draft us=9715
+0.07.916.164 I slot       decode: id  0 | task 0 | course_profile target n=9 us=25784
+0.07.917.143 I spec      process: course_profile injection seq=0 n_chunk=9 us=877
+0.07.917.238 I slot       decode: id  0 | task 0 | course_profile spec_process n=9 us=1006
+0.07.931.220 I spec        draft: course_profile draft us=8932
+0.07.957.599 I slot       decode: id  0 | task 0 | course_profile target n=9 us=26156
+0.07.958.379 I spec      process: course_profile injection seq=0 n_chunk=9 us=760
+0.07.958.506 I slot       decode: id  0 | task 0 | course_profile spec_process n=9 us=900
+0.07.969.140 I spec        draft: course_profile draft us=8464
+0.07.999.062 I slot       decode: id  0 | task 0 | course_profile target n=9 us=27343
+0.08.000.245 I spec      process: course_profile injection seq=0 n_chunk=9 us=1096
+0.08.000.349 I slot       decode: id  0 | task 0 | course_profile spec_process n=9 us=1226
+0.08.015.301 I spec        draft: course_profile draft us=8817
+0.08.042.641 I slot       decode: id  0 | task 0 | course_profile target n=9 us=27182
+0.08.043.448 I spec      process: course_profile injection seq=0 n_chunk=9 us=785
+0.08.043.584 I slot       decode: id  0 | task 0 | course_profile spec_process n=9 us=935
+0.08.058.229 I spec        draft: course_profile draft us=9304
+0.08.085.079 I slot       decode: id  0 | task 0 | course_profile target n=9 us=26676
+0.08.086.114 I spec      process: course_profile injection seq=0 n_chunk=9 us=1010
+0.08.086.271 I slot       decode: id  0 | task 0 | course_profile spec_process n=9 us=1183
+0.08.100.423 I spec        draft: course_profile draft us=8933
+0.08.128.445 I slot       decode: id  0 | task 0 | course_profile target n=9 us=27638
+0.08.129.380 I spec      process: course_profile injection seq=0 n_chunk=9 us=858
+0.08.129.572 I slot       decode: id  0 | task 0 | course_profile spec_process n=9 us=1073
+0.08.140.673 I spec        draft: course_profile draft us=8655
+0.08.167.017 I slot       decode: id  0 | task 0 | course_profile target n=9 us=26188
+0.08.167.752 I spec      process: course_profile injection seq=0 n_chunk=9 us=714
+0.08.167.882 I slot       decode: id  0 | task 0 | course_profile spec_process n=9 us=856
+0.08.178.474 I spec        draft: course_profile draft us=8422
+0.08.204.717 I slot       decode: id  0 | task 0 | course_profile target n=9 us=26070
+0.08.205.645 I spec      process: course_profile injection seq=0 n_chunk=9 us=903
+0.08.205.757 I slot       decode: id  0 | task 0 | course_profile spec_process n=9 us=1029
+0.08.220.955 I spec        draft: course_profile draft us=9377
+0.08.247.817 I slot       decode: id  0 | task 0 | course_profile target n=9 us=26693
+0.08.248.375 I spec      process: course_profile injection seq=0 n_chunk=9 us=543
+0.08.248.457 I slot       decode: id  0 | task 0 | course_profile spec_process n=9 us=634
+0.08.258.300 I spec        draft: course_profile draft us=8228
+0.08.284.651 I slot       decode: id  0 | task 0 | course_profile target n=9 us=26167
+0.08.285.443 I spec      process: course_profile injection seq=0 n_chunk=9 us=771
+0.08.285.578 I slot       decode: id  0 | task 0 | course_profile spec_process n=9 us=920
+0.08.298.424 I spec        draft: course_profile draft us=8605
+0.08.324.974 I slot       decode: id  0 | task 0 | course_profile target n=9 us=26493
+0.08.325.775 I spec      process: course_profile injection seq=0 n_chunk=9 us=782
+0.08.325.893 I slot       decode: id  0 | task 0 | course_profile spec_process n=9 us=911
+0.08.337.561 I spec        draft: course_profile draft us=8164
+0.08.363.443 I slot       decode: id  0 | task 0 | course_profile target n=9 us=25778
+0.08.364.182 I spec      process: course_profile injection seq=0 n_chunk=9 us=661
+0.08.364.262 I slot       decode: id  0 | task 0 | course_profile spec_process n=9 us=767
+0.08.376.666 I spec        draft: course_profile draft us=8564
+0.08.403.138 I slot       decode: id  0 | task 0 | course_profile target n=9 us=26239
+0.08.403.929 I spec      process: course_profile injection seq=0 n_chunk=9 us=762
+0.08.404.049 I slot       decode: id  0 | task 0 | course_profile spec_process n=9 us=895
+0.08.416.015 I spec        draft: course_profile draft us=8325
+0.08.456.962 I slot       decode: id  0 | task 0 | course_profile target n=9 us=40812
+0.08.457.940 I spec      process: course_profile injection seq=0 n_chunk=9 us=949
+0.08.458.042 I slot       decode: id  0 | task 0 | course_profile spec_process n=9 us=1070
+0.08.470.227 I spec        draft: course_profile draft us=9368
+0.08.496.941 I slot       decode: id  0 | task 0 | course_profile target n=9 us=26559
+0.08.498.015 I spec      process: course_profile injection seq=0 n_chunk=9 us=1031
+0.08.498.182 I slot       decode: id  0 | task 0 | course_profile spec_process n=9 us=1219
+0.08.509.749 I spec        draft: course_profile draft us=8786
+0.08.536.368 I slot       decode: id  0 | task 0 | course_profile target n=9 us=26322
+0.08.537.321 I spec      process: course_profile injection seq=0 n_chunk=9 us=830
+0.08.537.592 I slot       decode: id  0 | task 0 | course_profile spec_process n=9 us=1120
+0.08.548.019 I spec        draft: course_profile draft us=8742
+0.08.574.409 I slot       decode: id  0 | task 0 | course_profile target n=9 us=26182
+0.08.575.071 I spec      process: course_profile injection seq=0 n_chunk=9 us=636
+0.08.575.205 I slot       decode: id  0 | task 0 | course_profile spec_process n=9 us=785
+0.08.585.711 I spec        draft: course_profile draft us=8279
+0.08.612.485 I slot       decode: id  0 | task 0 | course_profile target n=9 us=26536
+0.08.613.480 I spec      process: course_profile injection seq=0 n_chunk=9 us=934
+0.08.613.705 I slot       decode: id  0 | task 0 | course_profile spec_process n=9 us=1172
+0.08.624.484 I spec        draft: course_profile draft us=8601
+0.08.650.879 I slot       decode: id  0 | task 0 | course_profile target n=9 us=26242
+0.08.651.903 I spec      process: course_profile injection seq=0 n_chunk=9 us=989
+0.08.652.063 I slot       decode: id  0 | task 0 | course_profile spec_process n=9 us=1171
+0.08.665.404 I spec        draft: course_profile draft us=8606
+0.08.691.881 I slot       decode: id  0 | task 0 | course_profile target n=9 us=26333
+0.08.692.753 I spec      process: course_profile injection seq=0 n_chunk=9 us=781
+0.08.692.888 I slot       decode: id  0 | task 0 | course_profile spec_process n=9 us=930
+0.08.701.850 I slot print_timing: id  0 | task 0 | prompt eval time =     146.15 ms /    25 tokens (    5.85 ms per token,   171.05 tokens per second)
+0.08.701.857 I slot print_timing: id  0 | task 0 |        eval time =    2090.08 ms /   192 tokens (   10.94 ms per token,    91.38 tokens per second)
+0.08.701.859 I slot print_timing: id  0 | task 0 |       total time =    2236.24 ms /   217 tokens
+0.08.701.861 I slot print_timing: id  0 | task 0 |    graphs reused =         50
+0.08.701.862 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)
+0.08.701.880 I slot print_timing: id  0 | task 0 | draft acceptance = 0.34314 (  140 accepted /   408 generated), mean len =  3.75
+0.08.702.008 I slot      release: id  0 | task 0 | stop processing: n_tokens = 216, truncated = 0
+0.08.710.555 I srv   operator (): operator (): cleaning up before exit...

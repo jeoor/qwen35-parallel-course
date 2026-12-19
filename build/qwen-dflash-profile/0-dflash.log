@@ -1,0 +1,6 @@
+WARNING: CPU context switches trace requires administrative privileges, disabling.
+Collecting data...
+Generating 'C:\Users\Kayro\AppData\Local\Temp\nsys-Kayro\nsys-report-be01.qdstrm'
+[1/1] [0%                          ] 0-dflash.nsys-rep[1/1] [0%                          ] 0-dflash.nsys-rep[1/1] [1%                          ] 0-dflash.nsys-rep[1/1] [2%                          ] 0-dflash.nsys-rep[1/1] [5%                          ] 0-dflash.nsys-rep[1/1] [8%                          ] 0-dflash.nsys-rep[1/1] [11%                         ] 0-dflash.nsys-rep[1/1] [14%                         ] 0-dflash.nsys-rep[1/1] [=17%                        ] 0-dflash.nsys-rep[1/1] [==19%                       ] 0-dflash.nsys-rep[1/1] [==20%                       ] 0-dflash.nsys-rep[1/1] [=======================93%  ] 0-dflash.nsys-rep[1/1] [=======================96%  ] 0-dflash.nsys-rep[1/1] [========================98% ] 0-dflash.nsys-rep[1/1] [========================100%] 0-dflash.nsys-rep[1/1] [========================100%] 0-dflash.nsys-rep
+Generated:
+	D:\Projects\prallal\build\qwen-dflash-profile\0-dflash.nsys-rep

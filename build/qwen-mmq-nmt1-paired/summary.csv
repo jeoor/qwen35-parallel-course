@@ -1,0 +1,9 @@
+mode,case,repeats,decode_median,decode_min,decode_max,ratio_to_plain,total_ms,ttft_ms,exact_plain,exact_serial_search,exact_plain_trials,exact_serial_trials,text_checks,task_checks
+mpi-dflash-fixed@gpu-both,technical,3,109.2,106.43,109.85,,1856.64,106.66,0,0,0,0,0,0
+mpi-dflash-fixed@gpu-both,chinese,3,97.84,97.31,99.26,,2094.51,142.34,0,0,0,0,0,0
+mpi-dflash-fixed@gpu-both,chinese_network,3,63.16,62.83,63.22,,4203.5,143.84,0,0,0,0,0,0
+mpi-dflash-fixed@gpu-both,english_io,3,85.85,85.73,86.02,,3146.4,171.41,0,0,0,0,0,0
+mpi-dflash-fixed@gpu-nmt1,technical,3,98.28,98.23,98.39,,2057.8,112.41,0,0,0,0,0,0
+mpi-dflash-fixed@gpu-nmt1,chinese,3,85.93,85.63,86.37,,2358.68,133.24,0,0,0,0,0,0
+mpi-dflash-fixed@gpu-nmt1,chinese_network,3,73.15,73.15,73.16,,3662.97,176.82,0,0,0,0,0,0
+mpi-dflash-fixed@gpu-nmt1,english_io,3,88.59,88.47,88.64,,3111.78,233.85,0,0,0,0,0,0

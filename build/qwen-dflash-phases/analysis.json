@@ -1,0 +1,20 @@
+[
+  {
+    "mode": "dflash",
+    "case": "technical",
+    "repeats": 1,
+    "decode_median": 89.08,
+    "decode_min": 89.08,
+    "decode_max": 89.08,
+    "ratio_to_plain": "",
+    "total_ms": 2358.25,
+    "ttft_ms": 211.13,
+    "exact_plain": 0,
+    "exact_serial_search": 0,
+    "exact_plain_trials": 0,
+    "exact_serial_trials": 0,
+    "text_checks": 0,
+    "task_checks": 0,
+    "differences": []
+  }
+]

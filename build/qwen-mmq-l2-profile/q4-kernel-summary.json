@@ -1,0 +1,23 @@
+[
+  {
+    "kernel": "void mul_mat_q_few<(ggml_type)12, (int)1, (int)1, (bool)0, (bool)0, (bool)0, (int)128>",
+    "launches": 139,
+    "mean_us": 89.307,
+    "registers": 244,
+    "shared_bytes": 36864
+  },
+  {
+    "kernel": "void mul_mat_q_few<(ggml_type)12, (int)2, (int)2, (bool)0, (bool)0, (bool)0, (int)128>",
+    "launches": 9180,
+    "mean_us": 91.393,
+    "registers": 252,
+    "shared_bytes": 36864
+  },
+  {
+    "kernel": "void mul_mat_q_few<(ggml_type)12, (int)3, (int)1, (bool)0, (bool)0, (bool)0, (int)0>",
+    "launches": 139,
+    "mean_us": 109.896,
+    "registers": 248,
+    "shared_bytes": 18432
+  }
+]

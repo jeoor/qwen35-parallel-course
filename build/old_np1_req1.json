@@ -1,0 +1,1011 @@
+{
+ "port": 9941,
+ "request": {
+  "prompt": "List the first 100 positive integers in order, separated by commas. 1, 2,",
+  "n_predict": 128,
+  "temperature": 0,
+  "top_k": 1,
+  "seed": 42,
+  "cache_prompt": false,
+  "stream": true,
+  "return_tokens": true
+ },
+ "t0": 16726.4716946,
+ "elapsed_s": 3.148941299998114,
+ "n_chunks": 128,
+ "events": [
+  {
+   "t": 0.11509079999814276,
+   "content": " ",
+   "tokens": [
+    220
+   ]
+  },
+  {
+   "t": 0.14521489999970072,
+   "content": "3",
+   "tokens": [
+    18
+   ]
+  },
+  {
+   "t": 0.1713725000008708,
+   "content": ",",
+   "tokens": [
+    11
+   ]
+  },
+  {
+   "t": 0.1954126999989967,
+   "content": " ",
+   "tokens": [
+    220
+   ]
+  },
+  {
+   "t": 0.21892640000078245,
+   "content": "4",
+   "tokens": [
+    19
+   ]
+  },
+  {
+   "t": 0.24307480000061332,
+   "content": ",",
+   "tokens": [
+    11
+   ]
+  },
+  {
+   "t": 0.26819269999759854,
+   "content": " ",
+   "tokens": [
+    220
+   ]
+  },
+  {
+   "t": 0.2926365999992413,
+   "content": "5",
+   "tokens": [
+    20
+   ]
+  },
+  {
+   "t": 0.3160210999994888,
+   "content": ",",
+   "tokens": [
+    11
+   ]
+  },
+  {
+   "t": 0.34054660000037984,
+   "content": " ",
+   "tokens": [
+    220
+   ]
+  },
+  {
+   "t": 0.3640439000009792,
+   "content": "6",
+   "tokens": [
+    21
+   ]
+  },
+  {
+   "t": 0.38814389999970444,
+   "content": ",",
+   "tokens": [
+    11
+   ]
+  },
+  {
+   "t": 0.412569899999653,
+   "content": " ",
+   "tokens": [
+    220
+   ]
+  },
+  {
+   "t": 0.4365164000009827,
+   "content": "7",
+   "tokens": [
+    22
+   ]
+  },
+  {
+   "t": 0.4611287999978231,
+   "content": ",",
+   "tokens": [
+    11
+   ]
+  },
+  {
+   "t": 0.4848968000005698,
+   "content": " ",
+   "tokens": [
+    220
+   ]
+  },
+  {
+   "t": 0.5084917999993195,
+   "content": "8",
+   "tokens": [
+    23
+   ]
+  },
+  {
+   "t": 0.5320090999994136,
+   "content": ",",
+   "tokens": [
+    11
+   ]
+  },
+  {
+   "t": 0.5564737999993667,
+   "content": " ",
+   "tokens": [
+    220
+   ]
+  },
+  {
+   "t": 0.5800592999985383,
+   "content": "9",
+   "tokens": [
+    24
+   ]
+  },
+  {
+   "t": 0.6037082000002556,
+   "content": ",",
+   "tokens": [
+    11
+   ]
+  },
+  {
+   "t": 0.6270774000004167,
+   "content": " ",
+   "tokens": [
+    220
+   ]
+  },
+  {
+   "t": 0.6506373999982316,
+   "content": "1",
+   "tokens": [
+    16
+   ]
+  },
+  {
+   "t": 0.6748890999988362,
+   "content": "0",
+   "tokens": [
+    15
+   ]
+  },
+  {
+   "t": 0.6984421999986807,
+   "content": ",",
+   "tokens": [
+    11
+   ]
+  },
+  {
+   "t": 0.7218847000003734,
+   "content": " ",
+   "tokens": [
+    220
+   ]
+  },
+  {
+   "t": 0.7454455999977654,
+   "content": "1",
+   "tokens": [
+    16
+   ]
+  },
+  {
+   "t": 0.769772899999225,
+   "content": "1",
+   "tokens": [
+    16
+   ]
+  },
+  {
+   "t": 0.7940926999981457,
+   "content": ",",
+   "tokens": [
+    11
+   ]
+  },
+  {
+   "t": 0.8175064999995811,
+   "content": " ",
+   "tokens": [
+    220
+   ]
+  },
+  {
+   "t": 0.841060999999172,
+   "content": "1",
+   "tokens": [
+    16
+   ]
+  },
+  {
+   "t": 0.8645034000001033,
+   "content": "2",
+   "tokens": [
+    17
+   ]
+  },
+  {
+   "t": 0.8889400999978534,
+   "content": ",",
+   "tokens": [
+    11
+   ]
+  },
+  {
+   "t": 0.9127637999990839,
+   "content": " ",
+   "tokens": [
+    220
+   ]
+  },
+  {
+   "t": 0.9362022999994224,
+   "content": "1",
+   "tokens": [
+    16
+   ]
+  },
+  {
+   "t": 0.9596586000006937,
+   "content": "3",
+   "tokens": [
+    18
+   ]
+  },
+  {
+   "t": 0.9831850000009581,
+   "content": ",",
+   "tokens": [
+    11
+   ]
+  },
+  {
+   "t": 1.0069239999975252,
+   "content": " ",
+   "tokens": [
+    220
+   ]
+  },
+  {
+   "t": 1.0303569999996398,
+   "content": "1",
+   "tokens": [
+    16
+   ]
+  },
+  {
+   "t": 1.0538642999999865,
+   "content": "4",
+   "tokens": [
+    19
+   ]
+  },
+  {
+   "t": 1.0776422999988426,
+   "content": ",",
+   "tokens": [
+    11
+   ]
+  },
+  {
+   "t": 1.101726900000358,
+   "content": " ",
+   "tokens": [
+    220
+   ]
+  },
+  {
+   "t": 1.1251864999976533,
+   "content": "1",
+   "tokens": [
+    16
+   ]
+  },
+  {
+   "t": 1.1485256999985722,
+   "content": "5",
+   "tokens": [
+    20
+   ]
+  },
+  {
+   "t": 1.172090100000787,
+   "content": ",",
+   "tokens": [
+    11
+   ]
+  },
+  {
+   "t": 1.195748199999798,
+   "content": " ",
+   "tokens": [
+    220
+   ]
+  },
+  {
+   "t": 1.2194597999987309,
+   "content": "1",
+   "tokens": [
+    16
+   ]
+  },
+  {
+   "t": 1.243101399999432,
+   "content": "6",
+   "tokens": [
+    21
+   ]
+  },
+  {
+   "t": 1.266691400000127,
+   "content": ",",
+   "tokens": [
+    11
+   ]
+  },
+  {
+   "t": 1.2903196999977808,
+   "content": " ",
+   "tokens": [
+    220
+   ]
+  },
+  {
+   "t": 1.3161942999977327,
+   "content": "1",
+   "tokens": [
+    16
+   ]
+  },
+  {
+   "t": 1.3403260999984923,
+   "content": "7",
+   "tokens": [
+    22
+   ]
+  },
+  {
+   "t": 1.3638816999991832,
+   "content": ",",
+   "tokens": [
+    11
+   ]
+  },
+  {
+   "t": 1.3875229000004765,
+   "content": " ",
+   "tokens": [
+    220
+   ]
+  },
+  {
+   "t": 1.412197699999524,
+   "content": "1",
+   "tokens": [
+    16
+   ]
+  },
+  {
+   "t": 1.43628549999994,
+   "content": "8",
+   "tokens": [
+    23
+   ]
+  },
+  {
+   "t": 1.4602856999990763,
+   "content": ",",
+   "tokens": [
+    11
+   ]
+  },
+  {
+   "t": 1.4835939000004146,
+   "content": " ",
+   "tokens": [
+    220
+   ]
+  },
+  {
+   "t": 1.5073401999979978,
+   "content": "1",
+   "tokens": [
+    16
+   ]
+  },
+  {
+   "t": 1.530597699998907,
+   "content": "9",
+   "tokens": [
+    24
+   ]
+  },
+  {
+   "t": 1.5548080000007758,
+   "content": ",",
+   "tokens": [
+    11
+   ]
+  },
+  {
+   "t": 1.5786406000006536,
+   "content": " ",
+   "tokens": [
+    220
+   ]
+  },
+  {
+   "t": 1.6022058999988076,
+   "content": "2",
+   "tokens": [
+    17
+   ]
+  },
+  {
+   "t": 1.625742000000173,
+   "content": "0",
+   "tokens": [
+    15
+   ]
+  },
+  {
+   "t": 1.6497507999993104,
+   "content": ",",
+   "tokens": [
+    11
+   ]
+  },
+  {
+   "t": 1.6732026999998197,
+   "content": " ",
+   "tokens": [
+    220
+   ]
+  },
+  {
+   "t": 1.6968090000009397,
+   "content": "2",
+   "tokens": [
+    17
+   ]
+  },
+  {
+   "t": 1.720509899998433,
+   "content": "1",
+   "tokens": [
+    16
+   ]
+  },
+  {
+   "t": 1.7437872999980755,
+   "content": ",",
+   "tokens": [
+    11
+   ]
+  },
+  {
+   "t": 1.7676280999985465,
+   "content": " ",
+   "tokens": [
+    220
+   ]
+  },
+  {
+   "t": 1.7912273000001733,
+   "content": "2",
+   "tokens": [
+    17
+   ]
+  },
+  {
+   "t": 1.8147566000006918,
+   "content": "2",
+   "tokens": [
+    17
+   ]
+  },
+  {
+   "t": 1.8378479999992123,
+   "content": ",",
+   "tokens": [
+    11
+   ]
+  },
+  {
+   "t": 1.8626368000004732,
+   "content": " ",
+   "tokens": [
+    220
+   ]
+  },
+  {
+   "t": 1.8863065999976243,
+   "content": "2",
+   "tokens": [
+    17
+   ]
+  },
+  {
+   "t": 1.910234799997852,
+   "content": "3",
+   "tokens": [
+    18
+   ]
+  },
+  {
+   "t": 1.934257400000206,
+   "content": ",",
+   "tokens": [
+    11
+   ]
+  },
+  {
+   "t": 1.9581426000004285,
+   "content": " ",
+   "tokens": [
+    220
+   ]
+  },
+  {
+   "t": 1.9824934999996913,
+   "content": "2",
+   "tokens": [
+    17
+   ]
+  },
+  {
+   "t": 2.0062833999982104,
+   "content": "4",
+   "tokens": [
+    19
+   ]
+  },
+  {
+   "t": 2.030040800000279,
+   "content": ",",
+   "tokens": [
+    11
+   ]
+  },
+  {
+   "t": 2.053572199998598,
+   "content": " ",
+   "tokens": [
+    220
+   ]
+  },
+  {
+   "t": 2.0784009999988484,
+   "content": "2",
+   "tokens": [
+    17
+   ]
+  },
+  {
+   "t": 2.1021072000003187,
+   "content": "5",
+   "tokens": [
+    20
+   ]
+  },
+  {
+   "t": 2.125495799999044,
+   "content": ",",
+   "tokens": [
+    11
+   ]
+  },
+  {
+   "t": 2.1490295000003243,
+   "content": " ",
+   "tokens": [
+    220
+   ]
+  },
+  {
+   "t": 2.172817499998928,
+   "content": "2",
+   "tokens": [
+    17
+   ]
+  },
+  {
+   "t": 2.1967584999983956,
+   "content": "6",
+   "tokens": [
+    21
+   ]
+  },
+  {
+   "t": 2.220448600000964,
+   "content": ",",
+   "tokens": [
+    11
+   ]
+  },
+  {
+   "t": 2.2442668000003323,
+   "content": " ",
+   "tokens": [
+    220
+   ]
+  },
+  {
+   "t": 2.267919300000358,
+   "content": "2",
+   "tokens": [
+    17
+   ]
+  },
+  {
+   "t": 2.291953399999329,
+   "content": "7",
+   "tokens": [
+    22
+   ]
+  },
+  {
+   "t": 2.3161862999986624,
+   "content": ",",
+   "tokens": [
+    11
+   ]
+  },
+  {
+   "t": 2.3408038999987184,
+   "content": " ",
+   "tokens": [
+    220
+   ]
+  },
+  {
+   "t": 2.3639908999975887,
+   "content": "2",
+   "tokens": [
+    17
+   ]
+  },
+  {
+   "t": 2.3881803000003856,
+   "content": "8",
+   "tokens": [
+    23
+   ]
+  },
+  {
+   "t": 2.4125377999989723,
+   "content": ",",
+   "tokens": [
+    11
+   ]
+  },
+  {
+   "t": 2.436529899998277,
+   "content": " ",
+   "tokens": [
+    220
+   ]
+  },
+  {
+   "t": 2.4605464999985998,
+   "content": "2",
+   "tokens": [
+    17
+   ]
+  },
+  {
+   "t": 2.484267899999395,
+   "content": "9",
+   "tokens": [
+    24
+   ]
+  },
+  {
+   "t": 2.5080205999984173,
+   "content": ",",
+   "tokens": [
+    11
+   ]
+  },
+  {
+   "t": 2.532453899999382,
+   "content": " ",
+   "tokens": [
+    220
+   ]
+  },
+  {
+   "t": 2.556121699999494,
+   "content": "3",
+   "tokens": [
+    18
+   ]
+  },
+  {
+   "t": 2.5796019999979762,
+   "content": "0",
+   "tokens": [
+    15
+   ]
+  },
+  {
+   "t": 2.6029769999986456,
+   "content": ",",
+   "tokens": [
+    11
+   ]
+  },
+  {
+   "t": 2.6275467999985267,
+   "content": " ",
+   "tokens": [
+    220
+   ]
+  },
+  {
+   "t": 2.6508515999994415,
+   "content": "3",
+   "tokens": [
+    18
+   ]
+  },
+  {
+   "t": 2.674722699997801,
+   "content": "1",
+   "tokens": [
+    16
+   ]
+  },
+  {
+   "t": 2.6981468999983917,
+   "content": ",",
+   "tokens": [
+    11
+   ]
+  },
+  {
+   "t": 2.7219758999999613,
+   "content": " ",
+   "tokens": [
+    220
+   ]
+  },
+  {
+   "t": 2.745913799997652,
+   "content": "3",
+   "tokens": [
+    18
+   ]
+  },
+  {
+   "t": 2.7691286000008404,
+   "content": "2",
+   "tokens": [
+    17
+   ]
+  },
+  {
+   "t": 2.793010499997763,
+   "content": ",",
+   "tokens": [
+    11
+   ]
+  },
+  {
+   "t": 2.8165057999976852,
+   "content": " ",
+   "tokens": [
+    220
+   ]
+  },
+  {
+   "t": 2.8406663999994635,
+   "content": "3",
+   "tokens": [
+    18
+   ]
+  },
+  {
+   "t": 2.8641629999983707,
+   "content": "3",
+   "tokens": [
+    18
+   ]
+  },
+  {
+   "t": 2.887816099999327,
+   "content": ",",
+   "tokens": [
+    11
+   ]
+  },
+  {
+   "t": 2.9120328999997582,
+   "content": " ",
+   "tokens": [
+    220
+   ]
+  },
+  {
+   "t": 2.935441499997978,
+   "content": "3",
+   "tokens": [
+    18
+   ]
+  },
+  {
+   "t": 2.959692399999767,
+   "content": "4",
+   "tokens": [
+    19
+   ]
+  },
+  {
+   "t": 2.9829959999988205,
+   "content": ",",
+   "tokens": [
+    11
+   ]
+  },
+  {
+   "t": 3.0067405000008876,
+   "content": " ",
+   "tokens": [
+    220
+   ]
+  },
+  {
+   "t": 3.0301318999991054,
+   "content": "3",
+   "tokens": [
+    18
+   ]
+  },
+  {
+   "t": 3.053610999999364,
+   "content": "5",
+   "tokens": [
+    20
+   ]
+  },
+  {
+   "t": 3.0778420999995433,
+   "content": ",",
+   "tokens": [
+    11
+   ]
+  },
+  {
+   "t": 3.1012990999988688,
+   "content": " ",
+   "tokens": [
+    220
+   ]
+  },
+  {
+   "t": 3.1250251999990724,
+   "content": "3",
+   "tokens": [
+    18
+   ]
+  },
+  {
+   "t": 3.1484529999979713,
+   "content": "6",
+   "tokens": [
+    21
+   ]
+  },
+  {
+   "t": 3.148934900000313,
+   "final": true
+  }
+ ],
+ "final": {
+  "index": 0,
+  "content": "",
+  "tokens": [],
+  "id_slot": 0,
+  "stop": true,
+  "model": "D:\\AI\\Models\\huggingface\\hub\\models--unsloth--Qwen3.5-9B-GGUF\\snapshots\\3885219b6810b007914f3a7950a8d1b469d598a5\\Qwen3.5-9B-Q4_K_M.gguf",
+  "tokens_predicted": 128,
+  "tokens_evaluated": 22,
+  "generation_settings": {
+   "seed": 42,
+   "temperature": 0.0,
+   "dynatemp_range": 0.0,
+   "dynatemp_exponent": 1.0,
+   "top_k": 1,
+   "top_p": 0.949999988079071,
+   "min_p": 0.05000000074505806,
+   "top_n_sigma": -1.0,
+   "xtc_probability": 0.0,
+   "xtc_threshold": 0.10000000149011612,
+   "typical_p": 1.0,
+   "repeat_last_n": 64,
+   "repeat_penalty": 1.0,
+   "presence_penalty": 0.0,
+   "frequency_penalty": 0.0,
+   "dry_multiplier": 0.0,
+   "dry_base": 1.75,
+   "dry_allowed_length": 2,
+   "dry_penalty_last_n": 64,
+   "dry_sequence_breakers": [
+    "\n",
+    ":",
+    "\"",
+    "*"
+   ],
+   "mirostat": 0,
+   "mirostat_tau": 5.0,
+   "mirostat_eta": 0.10000000149011612,
+   "adaptive_target": -1.0,
+   "adaptive_decay": 0.8999999761581421,
+   "stop": [],
+   "max_tokens": 128,
+   "n_predict": 128,
+   "n_keep": 0,
+   "n_discard": 0,
+   "ignore_eos": false,
+   "stream": true,
+   "logit_bias": [],
+   "n_probs": 0,
+   "min_keep": 0,
+   "grammar": "",
+   "grammar_lazy": false,
+   "grammar_triggers": [],
+   "preserved_tokens": [],
+   "chat_format": "Content-only",
+   "reasoning_format": "deepseek",
+   "reasoning_in_content": false,
+   "generation_prompt": "",
+   "samplers": [
+    "penalties",
+    "dry",
+    "top_n_sigma",
+    "top_k",
+    "typ_p",
+    "top_p",
+    "min_p",
+    "xtc",
+    "temperature"
+   ],
+   "speculative.types": "none",
+   "timings_per_token": false,
+   "post_sampling_probs": false,
+   "backend_sampling": false,
+   "lora": []
+  },
+  "prompt": "List the first 100 positive integers in order, separated by commas. 1, 2,",
+  "has_new_line": false,
+  "truncated": false,
+  "stop_type": "limit",
+  "stopping_word": "",
+  "tokens_cached": 149,
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 22,
+   "prompt_ms": 101.363,
+   "prompt_per_token_ms": 4.607409090909091,
+   "prompt_per_second": 217.04172133816087,
+   "predicted_n": 128,
+   "predicted_ms": 3033.437,
+   "predicted_per_token_ms": 23.885330708661417,
+   "predicted_per_second": 41.86670103911834
+  }
+ }
+}

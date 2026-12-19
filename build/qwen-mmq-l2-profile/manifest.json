@@ -1,0 +1,77 @@
+{
+  "commit": "d525f61eb8e29a431dcc4581c58bab40225d1fcb",
+  "model": "D:\\AI\\Models\\huggingface\\hub\\models--unsloth--Qwen3.5-9B-GGUF\\snapshots\\3885219b6810b007914f3a7950a8d1b469d598a5\\Qwen3.5-9B-Q4_K_M.gguf",
+  "draft": "D:\\AI\\Models\\Qwen3.5-9B-DFlash\\qwen3.5-9b-dflash-Q4_K_M.gguf",
+  "args": {
+    "modes": "['dflash@gpu-l2']",
+    "cases": "['technical']",
+    "rounds": "1",
+    "warmups": "0",
+    "width": "8",
+    "draft_p_min": "None",
+    "backend_sampling": "False",
+    "ranks": "3",
+    "threads": "4",
+    "out": "build\\qwen-mmq-l2-profile",
+    "exe": "D:\\Projects\\prallal\\build-base\\bin\\Release\\llama-server.exe",
+    "profile": "C:\\Program Files\\NVIDIA Corporation\\Nsight Systems 2026.5.2\\target-windows-x64\\nsys.exe"
+  },
+  "cases": {
+    "technical": [
+      "Explain how a CPU cache affects a sequential array scan. Explain spatial locality and give a concrete C example.\nAnswer:",
+      192
+    ]
+  },
+  "commands": [
+    [
+      0,
+      "dflash@gpu-l2",
+      [
+        "C:\\Program Files\\NVIDIA Corporation\\Nsight Systems 2026.5.2\\target-windows-x64\\nsys.exe",
+        "profile",
+        "--trace=cuda",
+        "--cuda-graph-trace=node",
+        "--sample=none",
+        "--force-overwrite=true",
+        "--duration=21",
+        "--kill=true",
+        "-o",
+        "build\\qwen-mmq-l2-profile\\0-dflash@gpu-l2",
+        "D:\\Projects\\prallal\\build-base\\bin\\Release\\llama-server.exe",
+        "-m",
+        "D:\\AI\\Models\\huggingface\\hub\\models--unsloth--Qwen3.5-9B-GGUF\\snapshots\\3885219b6810b007914f3a7950a8d1b469d598a5\\Qwen3.5-9B-Q4_K_M.gguf",
+        "-ngl",
+        "99",
+        "-np",
+        "1",
+        "-c",
+        "2048",
+        "-b",
+        "256",
+        "-ub",
+        "64",
+        "-fa",
+        "on",
+        "-t",
+        "4",
+        "-tb",
+        "4",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "11026",
+        "--spec-type",
+        "draft-dflash",
+        "-md",
+        "D:\\AI\\Models\\Qwen3.5-9B-DFlash\\qwen3.5-9b-dflash-Q4_K_M.gguf",
+        "-ngld",
+        "99",
+        "--spec-draft-n-max",
+        "8",
+        "--spec-draft-n-ubatch",
+        "64"
+      ]
+    ]
+  ],
+  "model_sha256": "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8"
+}

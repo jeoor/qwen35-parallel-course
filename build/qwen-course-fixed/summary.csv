@@ -1,0 +1,13 @@
+mode,case,repeats,decode_median,decode_min,decode_max,ratio_to_plain,total_ms,ttft_ms,exact_plain,exact_serial_search,exact_plain_trials,exact_serial_trials,text_checks,task_checks
+plain,copy,1,40.18,40.18,40.18,1.0,6894.82,547.71,1,0,1,0,0,1
+plain,rewrite,1,40.32,40.32,40.32,1.0,6731.7,406.34,1,0,1,0,0,1
+plain,math,1,40.23,40.23,40.23,1.0,3285.42,128.28,1,0,1,0,1,1
+plain,numeric,1,40.47,40.47,40.47,1.0,4847.07,126.91,1,0,1,0,0,0
+dflash,copy,1,188.4,188.4,188.4,4.689,1948.16,593.95,1,0,1,0,0,1
+dflash,rewrite,1,208.81,208.81,208.81,5.179,1701.88,480.21,0,0,1,0,1,1
+dflash,math,1,124.9,124.9,124.9,3.104,1170.84,153.51,1,0,1,0,1,1
+dflash,numeric,1,205.99,205.99,205.99,5.09,1080.81,153.18,1,0,1,0,0,0
+mpi-dflash-fixed,copy,1,229.67,229.67,229.67,5.716,1695.58,584.52,1,0,1,0,0,1
+mpi-dflash-fixed,rewrite,1,265.49,265.49,265.49,6.585,1432.55,471.43,0,0,1,0,1,1
+mpi-dflash-fixed,math,1,127.54,127.54,127.54,3.17,1125.0,128.8,1,0,1,0,1,1
+mpi-dflash-fixed,numeric,1,209.16,209.16,209.16,5.169,1054.6,140.89,1,0,1,0,0,0

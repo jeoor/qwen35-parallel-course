@@ -1,0 +1,54 @@
+CMake is re-running because D:/Projects/prallal/build-base/common/CMakeFiles/generate.stamp is out-of-date.
+  the file 'D:/Projects/prallal/llama.cpp/.git/index'
+  is newer than 'D:/Projects/prallal/build-base/common/CMakeFiles/generate.stamp.depend'
+  result='-1'
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.22631.
+-- llama.cpp version: 1.1.1-dev
+CMAKE_BUILD_TYPE=Release
+-- Warning: ccache not found - consider installing it for faster compilation or disable this warning with GGML_CCACHE=OFF
+-- CMAKE_SYSTEM_PROCESSOR: AMD64
+-- CMAKE_GENERATOR_PLATFORM: x64
+-- GGML_SYSTEM_ARCH: x86
+-- Found OpenMP: TRUE (found version "2.0")
+-- Including CPU backend
+-- x86 detected
+-- Adding CPU backend variant ggml-cpu: /arch:AVX2 GGML_AVX2;GGML_FMA;GGML_F16C
+-- CUDA Toolkit found
+-- Using CMAKE_CUDA_ARCHITECTURES=89 CMAKE_CUDA_ARCHITECTURES_NATIVE=89-real
+-- FlashAttention K-V type combinations: f16-f16;q4_0-q4_0;q8_0-q8_0;bf16-bf16;f8_e4m3-f8_e4m3
+-- Could NOT find NCCL (missing: NCCL_LIBRARY NCCL_INCLUDE_DIR) 
+-- Warning: NCCL not found, performance for multiple CUDA GPUs will be suboptimal
+-- Including CUDA backend
+-- ggml version: 1.2.0
+-- ggml commit:  d525f61eb-dirty
+-- Could NOT find OpenSSL, try to set the path to OpenSSL root folder in the system variable OPENSSL_ROOT_DIR (missing: OPENSSL_CRYPTO_LIBRARY OPENSSL_INCLUDE_DIR) 
+CMake Warning at vendor/cpp-httplib/CMakeLists.txt:154 (message):
+  OpenSSL not found, HTTPS support disabled
+
+
+-- Found OpenMP: TRUE (found version "2.0") found components: CXX
+-- Generating embedded license file for target: llama-app
+-- Configuring done (15.8s)
+-- Generating done (2.0s)
+-- Build files have been written to: D:/Projects/prallal/build-base
+适用于 .NET Framework MSBuild 版本 18.11.1-1.26513.3+940033be3
+
+  cpp-httplib.vcxproj -> D:\Projects\prallal\build-base\vendor\cpp-httplib\Release\cpp-httplib.lib
+  llama-common-base.vcxproj -> D:\Projects\prallal\build-base\common\Release\llama-common-base.lib
+  vendor-hash.vcxproj -> D:\Projects\prallal\build-base\vendor\hash\Release\vendor-hash.lib
+  ggml-base.vcxproj -> D:\Projects\prallal\build-base\bin\Release\ggml-base.dll
+  1>Provisioning UI assets
+  vendor-wuffs.vcxproj -> D:\Projects\prallal\build-base\vendor\wuffs\Release\vendor-wuffs.lib
+  ggml-cpu.vcxproj -> D:\Projects\prallal\build-base\bin\Release\ggml-cpu.dll
+  -- UI: HF stamp matches 'ggml-org/llama-ui|b13364', skipping HF fetch
+  -- UI: assets unchanged, skipping embedding
+  llama-ui.vcxproj -> D:\Projects\prallal\build-base\ui\apps\chat\Release\llama-ui.lib
+  ggml-cuda.vcxproj -> D:\Projects\prallal\build-base\bin\Release\ggml-cuda.dll
+  ggml.vcxproj -> D:\Projects\prallal\build-base\bin\Release\ggml.dll
+C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Microsoft\VC\v180\Microsoft.CppBuild.targets(1150,5): warning MSB8027: 名为 llama.cpp 的两个或更多文件将生成到同一位置的输出。这会导致错误的生成结果。   调用的文件是 D:\Projects\prallal\llama.cpp\src\llama.cpp, D:\Projects\prallal\llama.cpp\src\models\llama.cpp。 [D:\Projects\prallal\build-base\src\llama.vcxproj]
+  llama.vcxproj -> D:\Projects\prallal\build-base\bin\Release\llama.dll
+  Auto build dll exports
+  sampling.cpp
+  mtmd.vcxproj -> D:\Projects\prallal\build-base\bin\Release\mtmd.dll
+  Auto build dll exports
+LINK : fatal error LNK1104: 无法打开文件“D:\Projects\prallal\build-base\bin\Release\llama-common.dll” [D:\Projects\prallal\build-base\common\llama-common.vcxproj]

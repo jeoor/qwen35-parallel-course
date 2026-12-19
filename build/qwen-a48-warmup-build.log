@@ -1,0 +1,99 @@
+适用于 .NET Framework MSBuild 版本 18.11.1-1.26513.3+940033be3
+
+  cpp-httplib.vcxproj -> D:\Projects\prallal\build-base\vendor\cpp-httplib\Release\cpp-httplib.lib
+  llama-common-base.vcxproj -> D:\Projects\prallal\build-base\common\Release\llama-common-base.lib
+  vendor-hash.vcxproj -> D:\Projects\prallal\build-base\vendor\hash\Release\vendor-hash.lib
+  ggml-base.vcxproj -> D:\Projects\prallal\build-base\bin\Release\ggml-base.dll
+  1>Provisioning UI assets
+  vendor-wuffs.vcxproj -> D:\Projects\prallal\build-base\vendor\wuffs\Release\vendor-wuffs.lib
+  -- UI: HF stamp matches 'ggml-org/llama-ui|b13364', skipping HF fetch
+  -- UI: assets unchanged, skipping embedding
+  ggml-cpu.vcxproj -> D:\Projects\prallal\build-base\bin\Release\ggml-cpu.dll
+  llama-ui.vcxproj -> D:\Projects\prallal\build-base\ui\apps\chat\Release\llama-ui.lib
+  ggml-cuda.vcxproj -> D:\Projects\prallal\build-base\bin\Release\ggml-cuda.dll
+  ggml.vcxproj -> D:\Projects\prallal\build-base\bin\Release\ggml.dll
+C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Microsoft\VC\v180\Microsoft.CppBuild.targets(1150,5): warning MSB8027: 名为 llama.cpp 的两个或更多文件将生成到同一位置的输出。这会导致错误的生成结果。   调用的文件是 D:\Projects\prallal\llama.cpp\src\llama.cpp, D:\Projects\prallal\llama.cpp\src\models\llama.cpp。 [D:\Projects\prallal\build-base\src\llama.vcxproj]
+  llama.vcxproj -> D:\Projects\prallal\build-base\bin\Release\llama.dll
+  gigachat-v3.cpp
+  Auto build dll exports
+  gpt-oss.cpp
+  apertus.cpp
+  inkling.cpp
+  gemma4.cpp
+  k2-horizon.cpp
+  kimi-k2.cpp
+  ling3.cpp
+  kimi-k3.cpp
+  minicpm5.cpp
+  deepseek.cpp
+  cohere2moe.cpp
+  lfm2.cpp
+  parsers.cpp
+  functionary-v3-2.cpp
+  minimax-m3.cpp
+  ministral3.cpp
+  harmony-xml.cpp
+  llm-jp-harmony.cpp
+  muse-glimmer.cpp
+  mtmd.vcxproj -> D:\Projects\prallal\build-base\bin\Release\mtmd.dll
+  olala.cpp
+  translate-gemma.cpp
+  muse-spark.cpp
+  arg.cpp
+  qwen3-coder.cpp
+  chat-auto-parser-generator.cpp
+  chat-auto-parser-helpers.cpp
+  chat-diff-analyzer.cpp
+  common.cpp
+  chat-peg-parser.cpp
+  chat.cpp
+  console.cpp
+  debug.cpp
+  download.cpp
+  hf-cache.cpp
+  fit.cpp
+  imatrix-loader.cpp
+  json-schema-to-grammar.cpp
+  llguidance.cpp
+  json-schema.cpp
+  log.cpp
+  ngram-cache.cpp
+  ngram-map.cpp
+  preset.cpp
+  peg-parser.cpp
+  reasoning-budget.cpp
+  sampling.cpp
+  speculative.cpp
+  Auto build dll exports
+    正在创建库 D:/Projects/prallal/build-base/common/Release/llama-common.lib 和对象 D:/Projects/prallal/build-base/common/Release/llama-common.exp
+  llama-common.vcxproj -> D:\Projects\prallal\build-base\bin\Release\llama-common.dll
+  server-schema.cpp
+  server-stream.cpp
+  server-slot-sched.cpp
+  server-common.cpp
+  server-tools.cpp
+  server-mcp.cpp
+  server-queue.cpp
+  server-decision.cpp
+  server-task.cpp
+  server-realtime.cpp
+  server-chat.cpp
+  server-context.cpp
+C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\memory(3666,56): warning C4244: “参数”: 从“const uint64_t”转换到“int”，可能丢失数据 [D:\Projects\prallal\build-base\tools\server\server-context.vcxproj]
+  (编译源文件“../../../llama.cpp/tools/server/server-context.cpp”)
+      C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\memory(3666,56):
+      模板实例化上下文(最早的实例化上下文)为
+          D:\Projects\prallal\llama.cpp\tools\server\server-context.cpp(2266,28):
+          查看对正在编译的函数 模板 实例化“std::unique_ptr<server_realtime_slot,std::default_delete<server_realtime_slot>> std::make_unique<server_realtime_slot,llama_context*&,mtmd_context*&,int&,int32_t&,const common_params_sampling&,server_response&,const int&,const size_t&,0>(llama_context *&,mtmd_context *&,int &,int32_t &,const common_params_sampling &,server_response &,const int &,const size_t &)”的引用
+  
+  server-context.vcxproj -> D:\Projects\prallal\build-base\tools\server\Release\server-context.lib
+  server-connect.cpp
+  server-models-sched.cpp
+  server-models.cpp
+  server-service.cpp
+  server-http.cpp
+  server.cpp
+  Auto build dll exports
+    正在创建库 D:/Projects/prallal/build-base/tools/server/Release/llama-server-impl.lib 和对象 D:/Projects/prallal/build-base/tools/server/Release/llama-server-impl.exp
+  llama-server-impl.vcxproj -> D:\Projects\prallal\build-base\bin\Release\llama-server-impl.dll
+  llama-server.vcxproj -> D:\Projects\prallal\build-base\bin\Release\llama-server.exe

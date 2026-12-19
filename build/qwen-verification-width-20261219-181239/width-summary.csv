@@ -1,0 +1,16 @@
+width,case,tps,draft,accepted,waste_pct,exact
+4,chinese_network,69.78,428,148,65.42,False
+4,technical,85.86,256,126,50.78,False
+4,chinese,76.45,291,118,59.45,False
+6,chinese_network,69.42,616,150,75.65,False
+6,technical,94.07,347,133,61.67,False
+6,chinese,76.49,414,121,70.77,False
+8,chinese_network,61.33,917,138,84.95,True
+8,technical,105.61,408,140,65.69,True
+8,chinese,95.96,445,135,69.66,True
+10,chinese_network,57.75,1170,133,88.63,False
+10,technical,108.33,488,142,70.9,True
+10,chinese,98.64,535,137,74.39,True
+12,chinese_network,59.78,1366,138,89.9,True
+12,technical,102.8,608,140,76.97,True
+12,chinese,97.11,639,137,78.56,True

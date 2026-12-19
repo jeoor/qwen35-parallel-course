@@ -1,0 +1,34 @@
+适用于 .NET Framework MSBuild 版本 18.11.1-1.26513.3+940033be3
+
+  ggml-base.vcxproj -> D:\Projects\prallal\build-base\bin\Release\ggml-base.dll
+  cpp-httplib.vcxproj -> D:\Projects\prallal\build-base\vendor\cpp-httplib\Release\cpp-httplib.lib
+  llama-common-base.vcxproj -> D:\Projects\prallal\build-base\common\Release\llama-common-base.lib
+  vendor-wuffs.vcxproj -> D:\Projects\prallal\build-base\vendor\wuffs\Release\vendor-wuffs.lib
+  vendor-hash.vcxproj -> D:\Projects\prallal\build-base\vendor\hash\Release\vendor-hash.lib
+  1>Provisioning UI assets
+  -- UI: HF stamp matches 'ggml-org/llama-ui|b13364', skipping HF fetch
+  -- UI: assets unchanged, skipping embedding
+  llama-ui.vcxproj -> D:\Projects\prallal\build-base\ui\apps\chat\Release\llama-ui.lib
+  ggml-cpu.vcxproj -> D:\Projects\prallal\build-base\bin\Release\ggml-cpu.dll
+  ggml-cuda.vcxproj -> D:\Projects\prallal\build-base\bin\Release\ggml-cuda.dll
+  ggml.vcxproj -> D:\Projects\prallal\build-base\bin\Release\ggml.dll
+C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Microsoft\VC\v180\Microsoft.CppBuild.targets(1150,5): warning MSB8027: 名为 llama.cpp 的两个或更多文件将生成到同一位置的输出。这会导致错误的生成结果。   调用的文件是 D:\Projects\prallal\llama.cpp\src\llama.cpp, D:\Projects\prallal\llama.cpp\src\models\llama.cpp。 [D:\Projects\prallal\build-base\src\llama.vcxproj]
+  llama-graph.cpp
+  llama-context.cpp
+C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\memory(3666,56): warning C4244: “参数”: 从“const int64_t”转换到“uint32_t”，可能丢失数据 [D:\Projects\prallal\build-base\src\llama.vcxproj]
+  (编译源文件“../../llama.cpp/src/llama-graph.cpp”)
+      C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\memory(3666,56):
+      模板实例化上下文(最早的实例化上下文)为
+          D:\Projects\prallal\llama.cpp\src\llama-graph.cpp(3081,21):
+          查看对正在编译的函数 模板 实例化“std::unique_ptr<llm_graph_input_out_ids,std::default_delete<llm_graph_input_out_ids>> std::make_unique<llm_graph_input_out_ids,const llama_hparams&,const llama_cparams&,const int64_t&,0>(const llama_hparams &,const llama_cparams &,const int64_t &)”的引用
+  
+    正在创建库 D:/Projects/prallal/build-base/src/Release/llama.lib 和对象 D:/Projects/prallal/build-base/src/Release/llama.exp
+  llama.vcxproj -> D:\Projects\prallal\build-base\bin\Release\llama.dll
+  Auto build dll exports
+  llama-common.vcxproj -> D:\Projects\prallal\build-base\bin\Release\llama-common.dll
+  Auto build dll exports
+  mtmd.vcxproj -> D:\Projects\prallal\build-base\bin\Release\mtmd.dll
+  server-context.vcxproj -> D:\Projects\prallal\build-base\tools\server\Release\server-context.lib
+  Auto build dll exports
+  llama-server-impl.vcxproj -> D:\Projects\prallal\build-base\bin\Release\llama-server-impl.dll
+  llama-server.vcxproj -> D:\Projects\prallal\build-base\bin\Release\llama-server.exe

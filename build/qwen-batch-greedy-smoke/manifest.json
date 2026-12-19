@@ -1,0 +1,87 @@
+{
+  "commit": "d525f61eb8e29a431dcc4581c58bab40225d1fcb",
+  "model": "D:\\AI\\Models\\huggingface\\hub\\models--unsloth--Qwen3.5-9B-GGUF\\snapshots\\3885219b6810b007914f3a7950a8d1b469d598a5\\Qwen3.5-9B-Q4_K_M.gguf",
+  "draft": "D:\\AI\\Models\\Qwen3.5-9B-DFlash\\qwen3.5-9b-dflash-Q4_K_M.gguf",
+  "args": {
+    "modes": "['mpi-dflash-fixed@gpu']",
+    "cases": "['technical', 'chinese', 'math', 'copy']",
+    "rounds": "1",
+    "warmups": "1",
+    "width": "8",
+    "draft_p_min": "None",
+    "backend_sampling": "False",
+    "ranks": "3",
+    "threads": "4",
+    "out": "build\\qwen-batch-greedy-smoke",
+    "exe": "D:\\Projects\\prallal\\build-base\\bin\\Release\\llama-server.exe",
+    "profile": "None"
+  },
+  "cases": {
+    "technical": [
+      "Explain how a CPU cache affects a sequential array scan. Explain spatial locality and give a concrete C example.\nAnswer:",
+      192
+    ],
+    "chinese": [
+      "请用简洁的中文说明如何验证一道并行计算作业的加速比。举三个不同的对照实验。\n答：",
+      192
+    ],
+    "math": [
+      "A shop has 18 boxes of 12 parts and sells 79 parts. How many parts remain? Show the calculation.\nAnswer:",
+      128
+    ],
+    "copy": [
+      "Copy the 40 records below verbatim. Keep the original order.\nRecord 01 | valve=1 | shelf=01 | status=verified\nRecord 02 | valve=2 | shelf=02 | status=verified\nRecord 03 | valve=3 | shelf=03 | status=verified\nRecord 04 | valve=4 | shelf=04 | status=verified\nRecord 05 | valve=5 | shelf=05 | status=verified\nRecord 06 | valve=6 | shelf=06 | status=verified\nRecord 07 | valve=0 | shelf=07 | status=verified\nRecord 08 | valve=1 | shelf=08 | status=verified\nRecord 09 | valve=2 | shelf=09 | status=verified\nRecord 10 | valve=3 | shelf=10 | status=verified\nRecord 11 | valve=4 | shelf=11 | status=verified\nRecord 12 | valve=5 | shelf=12 | status=verified\nRecord 13 | valve=6 | shelf=13 | status=verified\nRecord 14 | valve=0 | shelf=14 | status=verified\nRecord 15 | valve=1 | shelf=15 | status=verified\nRecord 16 | valve=2 | shelf=16 | status=verified\nRecord 17 | valve=3 | shelf=17 | status=verified\nRecord 18 | valve=4 | shelf=18 | status=verified\nRecord 19 | valve=5 | shelf=19 | status=verified\nRecord 20 | valve=6 | shelf=20 | status=verified\nRecord 21 | valve=0 | shelf=21 | status=verified\nRecord 22 | valve=1 | shelf=22 | status=verified\nRecord 23 | valve=2 | shelf=23 | status=verified\nRecord 24 | valve=3 | shelf=24 | status=verified\nRecord 25 | valve=4 | shelf=25 | status=verified\nRecord 26 | valve=5 | shelf=26 | status=verified\nRecord 27 | valve=6 | shelf=27 | status=verified\nRecord 28 | valve=0 | shelf=28 | status=verified\nRecord 29 | valve=1 | shelf=29 | status=verified\nRecord 30 | valve=2 | shelf=30 | status=verified\nRecord 31 | valve=3 | shelf=31 | status=verified\nRecord 32 | valve=4 | shelf=32 | status=verified\nRecord 33 | valve=5 | shelf=33 | status=verified\nRecord 34 | valve=6 | shelf=34 | status=verified\nRecord 35 | valve=0 | shelf=35 | status=verified\nRecord 36 | valve=1 | shelf=36 | status=verified\nRecord 37 | valve=2 | shelf=37 | status=verified\nRecord 38 | valve=3 | shelf=38 | status=verified\nRecord 39 | valve=4 | shelf=39 | status=verified\nRecord 40 | valve=5 | shelf=40 | status=verified\nCopy starts below:\nRecord 01 | valve=1 | shelf=01 | status=verified\n",
+      256
+    ]
+  },
+  "commands": [
+    [
+      0,
+      "mpi-dflash-fixed@gpu",
+      [
+        "C:\\Program Files (x86)\\Intel\\oneAPI\\mpi\\latest\\bin\\mpiexec.exe",
+        "-localonly",
+        "-n",
+        "3",
+        "D:\\Projects\\prallal\\build-base\\bin\\Release\\llama-server.exe",
+        "-m",
+        "D:\\AI\\Models\\huggingface\\hub\\models--unsloth--Qwen3.5-9B-GGUF\\snapshots\\3885219b6810b007914f3a7950a8d1b469d598a5\\Qwen3.5-9B-Q4_K_M.gguf",
+        "-ngl",
+        "99",
+        "-np",
+        "1",
+        "-c",
+        "2048",
+        "-b",
+        "256",
+        "-ub",
+        "64",
+        "-fa",
+        "on",
+        "-t",
+        "4",
+        "-tb",
+        "4",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "5658",
+        "--spec-type",
+        "ngram-simple,draft-dflash",
+        "-md",
+        "D:\\AI\\Models\\Qwen3.5-9B-DFlash\\qwen3.5-9b-dflash-Q4_K_M.gguf",
+        "-ngld",
+        "99",
+        "--spec-draft-n-max",
+        "8",
+        "--spec-draft-n-ubatch",
+        "64",
+        "--spec-ngram-simple-size-n",
+        "4",
+        "--spec-ngram-simple-size-m",
+        "8"
+      ]
+    ]
+  ],
+  "model_sha256": "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8"
+}

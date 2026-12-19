@@ -1,0 +1,36 @@
+0.00.078.821 I srv  llama_server: initializing ...
+0.00.078.849 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.080.348 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.090.910 I srv    load_model: loading model 'D:\AI\Models\huggingface\hub\models--unsloth--Qwen3.5-9B-GGUF\snapshots\3885219b6810b007914f3a7950a8d1b469d598a5\Qwen3.5-9B-Q4_K_M.gguf'
+0.04.612.499 I cmn          init: llama threadpool init, n_threads = 4
+0.04.739.034 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 2048, kv_unified = 'false'
+0.04.747.250 I srv  server_run_i: model loaded
+0.04.747.423 I srv  server_on_li: listening on http://127.0.0.1:7762
+0.04.920.744 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+0.04.920.815 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+0.06.282.613 I slot print_timing: id  0 | task 0 | prompt eval time =     609.62 ms /   759 tokens (    0.80 ms per token,  1245.03 tokens per second)
+0.06.282.626 I slot print_timing: id  0 | task 0 |        eval time =     752.09 ms /    32 tokens (   24.26 ms per token,    41.22 tokens per second)
+0.06.282.628 I slot print_timing: id  0 | task 0 |       total time =    1361.71 ms /   791 tokens
+0.06.282.629 I slot print_timing: id  0 | task 0 |    graphs reused =         36
+0.06.282.631 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)
+0.06.282.720 I slot      release: id  0 | task 0 | stop processing: n_tokens = 790, truncated = 0
+0.06.285.906 I slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 1.000 (> 0.100 thold), f_keep = 0.961
+0.06.286.351 I slot launch_slot_: id  0 | task 37 | processing task, is_child = 0
+0.09.804.509 I slot print_timing: id  0 | task 37 | n_gen =    127, tg =  41.94 t/s, tg_3s =  42.27 t/s
+0.12.813.785 I slot print_timing: id  0 | task 37 | n_gen =    254, tg =  42.07 t/s, tg_3s =  42.20 t/s
+0.12.860.694 I slot print_timing: id  0 | task 37 | prompt eval time =     513.73 ms /   759 tokens (    0.68 ms per token,  1477.43 tokens per second)
+0.12.860.705 I slot print_timing: id  0 | task 37 |        eval time =    6060.56 ms /   256 tokens (   23.77 ms per token,    42.08 tokens per second)
+0.12.860.706 I slot print_timing: id  0 | task 37 |       total time =    6574.29 ms /  1015 tokens
+0.12.860.707 I slot print_timing: id  0 | task 37 |    graphs reused =        295
+0.12.860.709 I slot print_timing: id  0 | task 37 |   graph reallocs =          0    /     0        (same size) / (changed size)
+0.12.860.756 I slot      release: id  0 | task 37 | stop processing: n_tokens = 1014, truncated = 0
+0.12.880.334 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 1014, t_last = 12784764
+0.12.921.653 I slot launch_slot_: id  0 | task 298 | processing task, is_child = 0
+0.16.016.414 I slot print_timing: id  0 | task 298 | n_gen =    129, tg =  42.37 t/s, tg_3s =  42.70 t/s
+0.17.504.216 I slot print_timing: id  0 | task 298 | prompt eval time =      73.47 ms /    25 tokens (    2.94 ms per token,   340.28 tokens per second)
+0.17.504.224 I slot print_timing: id  0 | task 298 |        eval time =    4509.05 ms /   192 tokens (   23.61 ms per token,    42.36 tokens per second)
+0.17.504.226 I slot print_timing: id  0 | task 298 |       total time =    4582.51 ms /   217 tokens
+0.17.504.227 I slot print_timing: id  0 | task 298 |    graphs reused =        485
+0.17.504.228 I slot print_timing: id  0 | task 298 |   graph reallocs =          0    /     0        (same size) / (changed size)
+0.17.504.245 I slot      release: id  0 | task 298 | stop processing: n_tokens = 216, truncated = 0
+0.17.507.041 I srv   operator (): operator (): cleaning up before exit...

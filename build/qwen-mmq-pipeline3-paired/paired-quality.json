@@ -1,0 +1,277 @@
+{
+  "baseline": "mpi-dflash-fixed@gpu-both",
+  "summary": [
+    {
+      "mode": "mpi-dflash-fixed@gpu-both",
+      "case": "technical",
+      "n": 3,
+      "median": 105.577,
+      "paired_pct": 0.0,
+      "identical": 3,
+      "runs": [
+        {
+          "rep": 0,
+          "tps": 105.89843176065847,
+          "ratio": 1.0,
+          "same_tokens": true,
+          "same_stop": true,
+          "first_diff": null
+        },
+        {
+          "rep": 1,
+          "tps": 105.5766586037791,
+          "ratio": 1.0,
+          "same_tokens": true,
+          "same_stop": true,
+          "first_diff": null
+        },
+        {
+          "rep": 2,
+          "tps": 105.177948974928,
+          "ratio": 1.0,
+          "same_tokens": true,
+          "same_stop": true,
+          "first_diff": null
+        }
+      ]
+    },
+    {
+      "mode": "mpi-dflash-fixed@gpu-both",
+      "case": "chinese",
+      "n": 3,
+      "median": 95.475,
+      "paired_pct": 0.0,
+      "identical": 3,
+      "runs": [
+        {
+          "rep": 0,
+          "tps": 95.76042046345036,
+          "ratio": 1.0,
+          "same_tokens": true,
+          "same_stop": true,
+          "first_diff": null
+        },
+        {
+          "rep": 1,
+          "tps": 95.47536735522235,
+          "ratio": 1.0,
+          "same_tokens": true,
+          "same_stop": true,
+          "first_diff": null
+        },
+        {
+          "rep": 2,
+          "tps": 95.47341065513254,
+          "ratio": 1.0,
+          "same_tokens": true,
+          "same_stop": true,
+          "first_diff": null
+        }
+      ]
+    },
+    {
+      "mode": "mpi-dflash-fixed@gpu-both",
+      "case": "chinese_network",
+      "n": 3,
+      "median": 61.125,
+      "paired_pct": 0.0,
+      "identical": 3,
+      "runs": [
+        {
+          "rep": 0,
+          "tps": 61.23160530539444,
+          "ratio": 1.0,
+          "same_tokens": true,
+          "same_stop": true,
+          "first_diff": null
+        },
+        {
+          "rep": 1,
+          "tps": 61.12506067561171,
+          "ratio": 1.0,
+          "same_tokens": true,
+          "same_stop": true,
+          "first_diff": null
+        },
+        {
+          "rep": 2,
+          "tps": 60.99155039803564,
+          "ratio": 1.0,
+          "same_tokens": true,
+          "same_stop": true,
+          "first_diff": null
+        }
+      ]
+    },
+    {
+      "mode": "mpi-dflash-fixed@gpu-both",
+      "case": "english_io",
+      "n": 3,
+      "median": 83.2,
+      "paired_pct": 0.0,
+      "identical": 3,
+      "runs": [
+        {
+          "rep": 0,
+          "tps": 83.20010440797415,
+          "ratio": 1.0,
+          "same_tokens": true,
+          "same_stop": true,
+          "first_diff": null
+        },
+        {
+          "rep": 1,
+          "tps": 83.20119026643958,
+          "ratio": 1.0,
+          "same_tokens": true,
+          "same_stop": true,
+          "first_diff": null
+        },
+        {
+          "rep": 2,
+          "tps": 82.62623100933288,
+          "ratio": 1.0,
+          "same_tokens": true,
+          "same_stop": true,
+          "first_diff": null
+        }
+      ]
+    },
+    {
+      "mode": "mpi-dflash-fixed@gpu-pipeline3",
+      "case": "technical",
+      "n": 3,
+      "median": 103.55,
+      "paired_pct": -1.92,
+      "identical": 3,
+      "runs": [
+        {
+          "rep": 0,
+          "tps": 103.65883110828656,
+          "ratio": 0.9788514275883363,
+          "same_tokens": true,
+          "same_stop": true,
+          "first_diff": null
+        },
+        {
+          "rep": 1,
+          "tps": 103.54997506126254,
+          "ratio": 0.9808036779216273,
+          "same_tokens": true,
+          "same_stop": true,
+          "first_diff": null
+        },
+        {
+          "rep": 2,
+          "tps": 103.24262936814971,
+          "ratio": 0.9815995688674284,
+          "same_tokens": true,
+          "same_stop": true,
+          "first_diff": null
+        }
+      ]
+    },
+    {
+      "mode": "mpi-dflash-fixed@gpu-pipeline3",
+      "case": "chinese",
+      "n": 3,
+      "median": 94.62,
+      "paired_pct": -0.896,
+      "identical": 3,
+      "runs": [
+        {
+          "rep": 0,
+          "tps": 94.13833603837296,
+          "ratio": 0.9830610139635245,
+          "same_tokens": true,
+          "same_stop": true,
+          "first_diff": null
+        },
+        {
+          "rep": 1,
+          "tps": 94.61970556923661,
+          "ratio": 0.9910378790918689,
+          "same_tokens": true,
+          "same_stop": true,
+          "first_diff": null
+        },
+        {
+          "rep": 2,
+          "tps": 94.79740900317297,
+          "ratio": 0.9929194772940352,
+          "same_tokens": true,
+          "same_stop": true,
+          "first_diff": null
+        }
+      ]
+    },
+    {
+      "mode": "mpi-dflash-fixed@gpu-pipeline3",
+      "case": "chinese_network",
+      "n": 3,
+      "median": 60.319,
+      "paired_pct": -1.31,
+      "identical": 3,
+      "runs": [
+        {
+          "rep": 0,
+          "tps": 60.31920925537947,
+          "ratio": 0.985099262946572,
+          "same_tokens": true,
+          "same_stop": true,
+          "first_diff": null
+        },
+        {
+          "rep": 1,
+          "tps": 60.33452298816308,
+          "ratio": 0.9870668809370353,
+          "same_tokens": true,
+          "same_stop": true,
+          "first_diff": null
+        },
+        {
+          "rep": 2,
+          "tps": 60.19277266558855,
+          "ratio": 0.9869034689685012,
+          "same_tokens": true,
+          "same_stop": true,
+          "first_diff": null
+        }
+      ]
+    },
+    {
+      "mode": "mpi-dflash-fixed@gpu-pipeline3",
+      "case": "english_io",
+      "n": 3,
+      "median": 82.243,
+      "paired_pct": -0.836,
+      "identical": 3,
+      "runs": [
+        {
+          "rep": 0,
+          "tps": 82.5042999299846,
+          "ratio": 0.9916369759035679,
+          "same_tokens": true,
+          "same_stop": true,
+          "first_diff": null
+        },
+        {
+          "rep": 1,
+          "tps": 82.2428098014078,
+          "ratio": 0.9884811688154616,
+          "same_tokens": true,
+          "same_stop": true,
+          "first_diff": null
+        },
+        {
+          "rep": 2,
+          "tps": 82.01107889272822,
+          "ratio": 0.9925550020969106,
+          "same_tokens": true,
+          "same_stop": true,
+          "first_diff": null
+        }
+      ]
+    }
+  ]
+}

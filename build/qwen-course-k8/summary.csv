@@ -1,0 +1,13 @@
+mode,case,repeats,decode_median,decode_min,decode_max,ratio_to_plain,total_ms,ttft_ms,exact_plain,exact_serial_search,exact_plain_trials,exact_serial_trials,text_checks,task_checks
+dflash,technical,1,96.68,96.68,96.68,,2106.76,129.85,0,0,0,0,0,0
+dflash,copy,1,188.35,188.35,188.35,,2058.68,704.17,0,0,0,0,0,1
+dflash,rewrite,1,215.3,215.3,215.3,,1716.63,531.55,0,0,0,0,1,1
+dflash,chinese,1,87.26,87.26,87.26,,2327.62,137.86,0,0,0,0,0,0
+mpi-dflash,technical,1,70.12,70.12,70.12,,2881.94,157.54,0,0,0,0,0,0
+mpi-dflash,copy,1,178.23,178.23,178.23,,2102.73,671.7,0,0,0,0,0,1
+mpi-dflash,rewrite,1,119.61,119.61,119.61,,2631.05,498.41,0,0,0,0,0,1
+mpi-dflash,chinese,1,76.97,76.97,76.97,,2646.47,164.25,0,0,0,0,0,0
+overlap,technical,1,42.87,42.87,42.87,,4551.24,95.63,0,0,0,0,0,0
+overlap,copy,1,179.92,179.92,179.92,,2036.26,617.76,0,0,0,0,0,1
+overlap,rewrite,1,222.47,222.47,222.47,,1573.73,426.98,0,0,0,0,1,1
+overlap,chinese,1,42.79,42.79,42.79,,4602.67,138.1,0,0,0,0,0,0

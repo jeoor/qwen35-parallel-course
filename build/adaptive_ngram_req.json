@@ -1,0 +1,784 @@
+{
+ "port": 9932,
+ "request": {
+  "prompt": "The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the",
+  "n_predict": 96,
+  "temperature": 0,
+  "top_k": 1,
+  "seed": 42,
+  "cache_prompt": false,
+  "stream": true,
+  "return_tokens": true
+ },
+ "elapsed_s": 0.8604234000013093,
+ "n_chunks": 96,
+ "events": [
+  {
+   "t": 0.10585230000287993,
+   "content": " lazy",
+   "tokens": [
+    15217
+   ]
+  },
+  {
+   "t": 0.1765728999998828,
+   "content": " dog",
+   "tokens": [
+    5388
+   ]
+  },
+  {
+   "t": 0.17665889999989304,
+   "content": ".",
+   "tokens": [
+    13
+   ]
+  },
+  {
+   "t": 0.17669089999981225,
+   "content": " The",
+   "tokens": [
+    561
+   ]
+  },
+  {
+   "t": 0.1768725000001723,
+   "content": " quick",
+   "tokens": [
+    3841
+   ]
+  },
+  {
+   "t": 0.17692370000077062,
+   "content": " brown",
+   "tokens": [
+    13477
+   ]
+  },
+  {
+   "t": 0.22331100000155857,
+   "content": " fox",
+   "tokens": [
+    37550
+   ]
+  },
+  {
+   "t": 0.2234470000003057,
+   "content": " jumps",
+   "tokens": [
+    33075
+   ]
+  },
+  {
+   "t": 0.22356980000040494,
+   "content": " over",
+   "tokens": [
+    888
+   ]
+  },
+  {
+   "t": 0.22369150000304217,
+   "content": " the",
+   "tokens": [
+    279
+   ]
+  },
+  {
+   "t": 0.22380830000111018,
+   "content": " lazy",
+   "tokens": [
+    15217
+   ]
+  },
+  {
+   "t": 0.28376290000232984,
+   "content": " dog",
+   "tokens": [
+    5388
+   ]
+  },
+  {
+   "t": 0.28381650000301306,
+   "content": ".",
+   "tokens": [
+    13
+   ]
+  },
+  {
+   "t": 0.2838498000019172,
+   "content": " The",
+   "tokens": [
+    561
+   ]
+  },
+  {
+   "t": 0.33023900000262074,
+   "content": " quick",
+   "tokens": [
+    3841
+   ]
+  },
+  {
+   "t": 0.33029549999992014,
+   "content": " brown",
+   "tokens": [
+    13477
+   ]
+  },
+  {
+   "t": 0.3304768000016338,
+   "content": " fox",
+   "tokens": [
+    37550
+   ]
+  },
+  {
+   "t": 0.38450580000062473,
+   "content": " jumps",
+   "tokens": [
+    33075
+   ]
+  },
+  {
+   "t": 0.38456090000181575,
+   "content": " over",
+   "tokens": [
+    888
+   ]
+  },
+  {
+   "t": 0.384662100001151,
+   "content": " the",
+   "tokens": [
+    279
+   ]
+  },
+  {
+   "t": 0.3847693000025174,
+   "content": " lazy",
+   "tokens": [
+    15217
+   ]
+  },
+  {
+   "t": 0.3848433000021032,
+   "content": " dog",
+   "tokens": [
+    5388
+   ]
+  },
+  {
+   "t": 0.3849225000012666,
+   "content": ".",
+   "tokens": [
+    13
+   ]
+  },
+  {
+   "t": 0.38499980000051437,
+   "content": " The",
+   "tokens": [
+    561
+   ]
+  },
+  {
+   "t": 0.4481048000016017,
+   "content": " quick",
+   "tokens": [
+    3841
+   ]
+  },
+  {
+   "t": 0.4481587000009313,
+   "content": " brown",
+   "tokens": [
+    13477
+   ]
+  },
+  {
+   "t": 0.44817500000135624,
+   "content": " fox",
+   "tokens": [
+    37550
+   ]
+  },
+  {
+   "t": 0.44819810000262805,
+   "content": " jumps",
+   "tokens": [
+    33075
+   ]
+  },
+  {
+   "t": 0.4482614000007743,
+   "content": " over",
+   "tokens": [
+    888
+   ]
+  },
+  {
+   "t": 0.44843330000003334,
+   "content": " the",
+   "tokens": [
+    279
+   ]
+  },
+  {
+   "t": 0.4484617000016442,
+   "content": " lazy",
+   "tokens": [
+    15217
+   ]
+  },
+  {
+   "t": 0.5063233000000764,
+   "content": " dog",
+   "tokens": [
+    5388
+   ]
+  },
+  {
+   "t": 0.506376100001944,
+   "content": ".",
+   "tokens": [
+    13
+   ]
+  },
+  {
+   "t": 0.5065073000005214,
+   "content": " The",
+   "tokens": [
+    561
+   ]
+  },
+  {
+   "t": 0.5066290000031586,
+   "content": " quick",
+   "tokens": [
+    3841
+   ]
+  },
+  {
+   "t": 0.5067527999999584,
+   "content": " brown",
+   "tokens": [
+    13477
+   ]
+  },
+  {
+   "t": 0.5068753000014112,
+   "content": " fox",
+   "tokens": [
+    37550
+   ]
+  },
+  {
+   "t": 0.5069964000031177,
+   "content": " jumps",
+   "tokens": [
+    33075
+   ]
+  },
+  {
+   "t": 0.5071206000029633,
+   "content": " over",
+   "tokens": [
+    888
+   ]
+  },
+  {
+   "t": 0.5072370000016235,
+   "content": " the",
+   "tokens": [
+    279
+   ]
+  },
+  {
+   "t": 0.5598129000027257,
+   "content": " lazy",
+   "tokens": [
+    15217
+   ]
+  },
+  {
+   "t": 0.559871600002225,
+   "content": " dog",
+   "tokens": [
+    5388
+   ]
+  },
+  {
+   "t": 0.5598897000018042,
+   "content": ".",
+   "tokens": [
+    13
+   ]
+  },
+  {
+   "t": 0.559913900000538,
+   "content": " The",
+   "tokens": [
+    561
+   ]
+  },
+  {
+   "t": 0.5601002000003064,
+   "content": " quick",
+   "tokens": [
+    3841
+   ]
+  },
+  {
+   "t": 0.5601299000009021,
+   "content": " brown",
+   "tokens": [
+    13477
+   ]
+  },
+  {
+   "t": 0.5601617000029364,
+   "content": " fox",
+   "tokens": [
+    37550
+   ]
+  },
+  {
+   "t": 0.5601831000021775,
+   "content": " jumps",
+   "tokens": [
+    33075
+   ]
+  },
+  {
+   "t": 0.5603730000002543,
+   "content": " over",
+   "tokens": [
+    888
+   ]
+  },
+  {
+   "t": 0.6194073000006028,
+   "content": " the",
+   "tokens": [
+    279
+   ]
+  },
+  {
+   "t": 0.619462200000271,
+   "content": " lazy",
+   "tokens": [
+    15217
+   ]
+  },
+  {
+   "t": 0.6195220000008703,
+   "content": " dog",
+   "tokens": [
+    5388
+   ]
+  },
+  {
+   "t": 0.6197468999998819,
+   "content": ".",
+   "tokens": [
+    13
+   ]
+  },
+  {
+   "t": 0.6197914000003948,
+   "content": " The",
+   "tokens": [
+    561
+   ]
+  },
+  {
+   "t": 0.6199757000031241,
+   "content": " quick",
+   "tokens": [
+    3841
+   ]
+  },
+  {
+   "t": 0.6200190000017756,
+   "content": " brown",
+   "tokens": [
+    13477
+   ]
+  },
+  {
+   "t": 0.6201938000012888,
+   "content": " fox",
+   "tokens": [
+    37550
+   ]
+  },
+  {
+   "t": 0.6202334000008705,
+   "content": " jumps",
+   "tokens": [
+    33075
+   ]
+  },
+  {
+   "t": 0.6204068000006373,
+   "content": " over",
+   "tokens": [
+    888
+   ]
+  },
+  {
+   "t": 0.6720490000006976,
+   "content": " the",
+   "tokens": [
+    279
+   ]
+  },
+  {
+   "t": 0.6721113000021433,
+   "content": " lazy",
+   "tokens": [
+    15217
+   ]
+  },
+  {
+   "t": 0.6723132000006444,
+   "content": " dog",
+   "tokens": [
+    5388
+   ]
+  },
+  {
+   "t": 0.6723611000015808,
+   "content": ".",
+   "tokens": [
+    13
+   ]
+  },
+  {
+   "t": 0.6725667999999132,
+   "content": " The",
+   "tokens": [
+    561
+   ]
+  },
+  {
+   "t": 0.672611699999834,
+   "content": " quick",
+   "tokens": [
+    3841
+   ]
+  },
+  {
+   "t": 0.6728638000022329,
+   "content": " brown",
+   "tokens": [
+    13477
+   ]
+  },
+  {
+   "t": 0.6729088000029151,
+   "content": " fox",
+   "tokens": [
+    37550
+   ]
+  },
+  {
+   "t": 0.6734538000018802,
+   "content": " jumps",
+   "tokens": [
+    33075
+   ]
+  },
+  {
+   "t": 0.673670400003175,
+   "content": " over",
+   "tokens": [
+    888
+   ]
+  },
+  {
+   "t": 0.7217772000003606,
+   "content": " the",
+   "tokens": [
+    279
+   ]
+  },
+  {
+   "t": 0.7218269000004511,
+   "content": " lazy",
+   "tokens": [
+    15217
+   ]
+  },
+  {
+   "t": 0.7219172000004619,
+   "content": " dog",
+   "tokens": [
+    5388
+   ]
+  },
+  {
+   "t": 0.7221554000025208,
+   "content": ".",
+   "tokens": [
+    13
+   ]
+  },
+  {
+   "t": 0.7221809000002395,
+   "content": " The",
+   "tokens": [
+    561
+   ]
+  },
+  {
+   "t": 0.722210100000666,
+   "content": " quick",
+   "tokens": [
+    3841
+   ]
+  },
+  {
+   "t": 0.7223901000033948,
+   "content": " brown",
+   "tokens": [
+    13477
+   ]
+  },
+  {
+   "t": 0.7224315000021306,
+   "content": " fox",
+   "tokens": [
+    37550
+   ]
+  },
+  {
+   "t": 0.7224832000028982,
+   "content": " jumps",
+   "tokens": [
+    33075
+   ]
+  },
+  {
+   "t": 0.7226520000003802,
+   "content": " over",
+   "tokens": [
+    888
+   ]
+  },
+  {
+   "t": 0.7658078000022215,
+   "content": " the",
+   "tokens": [
+    279
+   ]
+  },
+  {
+   "t": 0.7659648000008019,
+   "content": " lazy",
+   "tokens": [
+    15217
+   ]
+  },
+  {
+   "t": 0.7660176000026695,
+   "content": " dog",
+   "tokens": [
+    5388
+   ]
+  },
+  {
+   "t": 0.7661666000021796,
+   "content": ".",
+   "tokens": [
+    13
+   ]
+  },
+  {
+   "t": 0.7663131000008434,
+   "content": " The",
+   "tokens": [
+    561
+   ]
+  },
+  {
+   "t": 0.7664231000017026,
+   "content": " quick",
+   "tokens": [
+    3841
+   ]
+  },
+  {
+   "t": 0.766543300000194,
+   "content": " brown",
+   "tokens": [
+    13477
+   ]
+  },
+  {
+   "t": 0.7666653000014776,
+   "content": " fox",
+   "tokens": [
+    37550
+   ]
+  },
+  {
+   "t": 0.7667873999998847,
+   "content": " jumps",
+   "tokens": [
+    33075
+   ]
+  },
+  {
+   "t": 0.7669087000031141,
+   "content": " over",
+   "tokens": [
+    888
+   ]
+  },
+  {
+   "t": 0.8144530000026862,
+   "content": " the",
+   "tokens": [
+    279
+   ]
+  },
+  {
+   "t": 0.8145952000013494,
+   "content": " lazy",
+   "tokens": [
+    15217
+   ]
+  },
+  {
+   "t": 0.8149277000011352,
+   "content": " dog",
+   "tokens": [
+    5388
+   ]
+  },
+  {
+   "t": 0.8154081000029691,
+   "content": ".",
+   "tokens": [
+    13
+   ]
+  },
+  {
+   "t": 0.815461400001368,
+   "content": " The",
+   "tokens": [
+    561
+   ]
+  },
+  {
+   "t": 0.8589999000032549,
+   "content": " quick",
+   "tokens": [
+    3841
+   ]
+  },
+  {
+   "t": 0.8592219000020123,
+   "content": " brown",
+   "tokens": [
+    13477
+   ]
+  }
+ ],
+ "final": {
+  "index": 0,
+  "content": "",
+  "tokens": [],
+  "id_slot": 0,
+  "stop": true,
+  "model": "D:\\AI\\Models\\huggingface\\hub\\models--unsloth--Qwen3.5-9B-GGUF\\snapshots\\3885219b6810b007914f3a7950a8d1b469d598a5\\Qwen3.5-9B-Q4_K_M.gguf",
+  "tokens_predicted": 96,
+  "tokens_evaluated": 27,
+  "generation_settings": {
+   "seed": 42,
+   "temperature": 0.0,
+   "dynatemp_range": 0.0,
+   "dynatemp_exponent": 1.0,
+   "top_k": 1,
+   "top_p": 0.949999988079071,
+   "min_p": 0.05000000074505806,
+   "top_n_sigma": -1.0,
+   "xtc_probability": 0.0,
+   "xtc_threshold": 0.10000000149011612,
+   "typical_p": 1.0,
+   "repeat_last_n": 64,
+   "repeat_penalty": 1.0,
+   "presence_penalty": 0.0,
+   "frequency_penalty": 0.0,
+   "dry_multiplier": 0.0,
+   "dry_base": 1.75,
+   "dry_allowed_length": 2,
+   "dry_penalty_last_n": 64,
+   "dry_sequence_breakers": [
+    "\n",
+    ":",
+    "\"",
+    "*"
+   ],
+   "mirostat": 0,
+   "mirostat_tau": 5.0,
+   "mirostat_eta": 0.10000000149011612,
+   "adaptive_target": -1.0,
+   "adaptive_decay": 0.8999999761581421,
+   "stop": [],
+   "max_tokens": 96,
+   "n_predict": 96,
+   "n_keep": 0,
+   "n_discard": 0,
+   "ignore_eos": false,
+   "stream": true,
+   "logit_bias": [],
+   "n_probs": 0,
+   "min_keep": 0,
+   "grammar": "",
+   "grammar_lazy": false,
+   "grammar_triggers": [],
+   "preserved_tokens": [],
+   "chat_format": "Content-only",
+   "reasoning_format": "deepseek",
+   "reasoning_in_content": false,
+   "generation_prompt": "",
+   "samplers": [
+    "penalties",
+    "dry",
+    "top_n_sigma",
+    "top_k",
+    "typ_p",
+    "top_p",
+    "min_p",
+    "xtc",
+    "temperature"
+   ],
+   "speculative.types": "none,ngram-simple",
+   "timings_per_token": false,
+   "post_sampling_probs": false,
+   "backend_sampling": false,
+   "lora": []
+  },
+  "prompt": "The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the",
+  "has_new_line": false,
+  "truncated": false,
+  "stop_type": "limit",
+  "stopping_word": "",
+  "tokens_cached": 122,
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 27,
+   "prompt_ms": 103.122,
+   "prompt_per_token_ms": 3.8193333333333332,
+   "prompt_per_second": 261.8257985686856,
+   "predicted_n": 96,
+   "predicted_ms": 753.313,
+   "predicted_per_token_ms": 7.929610526315789,
+   "predicted_per_second": 126.10959853341176,
+   "draft_n": 81,
+   "draft_n_accepted": 81
+  }
+ }
+}

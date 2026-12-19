@@ -1,0 +1,18 @@
+0.00.077.612 I srv  llama_server: initializing ...
+0.00.077.643 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.078.010 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.088.773 I srv    load_model: loading model 'D:\AI\Models\huggingface\hub\models--unsloth--Qwen3.5-9B-GGUF\snapshots\3885219b6810b007914f3a7950a8d1b469d598a5\Qwen3.5-9B-Q4_K_M.gguf'
+0.04.078.862 I cmn          init: llama threadpool init, n_threads = 14
+0.04.207.377 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 4096, kv_unified = 'false'
+0.04.216.981 I srv  server_run_i: model loaded
+0.04.217.197 I srv  server_on_li: listening on http://127.0.0.1:9931
+0.07.363.228 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+0.07.363.278 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+0.10.801.560 I slot print_timing: id  0 | task 0 | n_gen =    100, tg =  29.64 t/s, tg_3s =  29.94 t/s
+0.11.770.988 I slot print_timing: id  0 | task 0 | prompt eval time =      97.80 ms /    22 tokens (    4.45 ms per token,   224.95 tokens per second)
+0.11.770.998 I slot print_timing: id  0 | task 0 |        eval time =    4309.83 ms /   128 tokens (   33.94 ms per token,    29.47 tokens per second)
+0.11.771.000 I slot print_timing: id  0 | task 0 |       total time =    4407.63 ms /   150 tokens
+0.11.771.001 I slot print_timing: id  0 | task 0 |    graphs reused =         48
+0.11.771.002 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)
+0.11.771.016 I slot print_timing: id  0 | task 0 | draft acceptance = 0.00000 (    0 accepted /   201 generated), mean len =  1.00
+0.11.771.125 I slot      release: id  0 | task 0 | stop processing: n_tokens = 149, truncated = 0

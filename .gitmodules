@@ -1,0 +1,4 @@
+[submodule "llama.cpp"]
+	path = llama.cpp
+	url = https://github.com/jeoor/llama.cpp.git
+	branch = course/qwen35-parallel-opt

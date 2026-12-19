@@ -1,0 +1,8 @@
+0.00.094.087 I srv  llama_server: initializing ...
+0.00.094.111 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.095.350 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.105.334 I srv    load_model: loading model 'D:\AI\Models\huggingface\hub\models--unsloth--Qwen3.5-9B-GGUF\snapshots\3885219b6810b007914f3a7950a8d1b469d598a5\Qwen3.5-9B-Q4_K_M.gguf'
+0.01.282.783 E llama_init_from_model: failed to initialize the context: dflash requires ctx_other to be set (this warning is normal during memory fitting)
+0.01.355.021 W operator (): failed to measure the memory of the extra model, fitting without it: failed to create llama_context from model
+0.01.355.127 W common_fit_params: failed to fit params to free device memory: n_gpu_layers already set by user to 99, abort
+D:\Projects\prallal\llama.cpp\ggml\src\ggml-backend.cpp:2518: GGML_ASSERT(sched->context_buffer != NULL) failed

@@ -1,0 +1,12 @@
+[
+  {
+    "rep": 0,
+    "mode": "mpi-dflash-fixed@gpu-both",
+    "error": "Server startup failed, see build\\qwen-parallel-greedy-paired\\0-mpi-dflash-fixed@gpu-both.log"
+  },
+  {
+    "rep": 1,
+    "mode": "mpi-dflash-fixed@gpu-both",
+    "error": "Server startup failed, see build\\qwen-parallel-greedy-paired\\1-mpi-dflash-fixed@gpu-both.log"
+  }
+]

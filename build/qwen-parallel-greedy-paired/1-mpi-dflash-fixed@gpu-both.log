@@ -1,0 +1,34 @@
+course_search MPI ranks=3 worker_threads=2 mode=overlap
+0.00.076.960 I srv  llama_server: initializing ...
+0.00.076.991 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.078.130 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.087.848 I srv    load_model: loading model 'D:\AI\Models\huggingface\hub\models--unsloth--Qwen3.5-9B-GGUF\snapshots\3885219b6810b007914f3a7950a8d1b469d598a5\Qwen3.5-9B-Q4_K_M.gguf'
+0.01.099.657 E llama_init_from_model: failed to initialize the context: dflash requires ctx_other to be set (this warning is normal during memory fitting)
+0.01.170.826 W operator (): failed to measure the memory of the extra model, fitting without it: failed to create llama_context from model
+0.04.589.043 I cmn          init: llama threadpool init, n_threads = 4
+0.04.686.106 I common_speculative_init_result: loading draft model 'D:\AI\Models\Qwen3.5-9B-DFlash\qwen3.5-9b-dflash-Q4_K_M.gguf'
+0.05.482.070 W llama_context: DFlash draft has no rope sections but the target uses M-RoPE, using [64, 0, 0, 0]
+0.05.489.612 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 2048, kv_unified = 'false'
+0.05.490.081 I common_speculative_impl_draft_dflash: adding speculative implementation 'draft-dflash'
+0.05.490.090 I common_speculative_impl_draft_dflash: - n_max=8, n_min=0, p_min=0.00
+0.05.490.091 I common_speculative_impl_draft_dflash: - block_size=16, mask_token_id=248077, n_extract=8
+0.05.490.447 I init: DFlash target features via device buffer
+D:\Projects\prallal\llama.cpp\src\llama-context.cpp:2336: GGML_ASSERT(n_elements <= stride) failed
+
+===================================================================================
+=   BAD TERMINATION OF ONE OF YOUR APPLICATION PROCESSES
+=   RANK 0 PID 21988 RUNNING AT Kayros-PC
+=   EXIT STATUS: -1073740791 (c0000409)
+===================================================================================
+
+===================================================================================
+=   BAD TERMINATION OF ONE OF YOUR APPLICATION PROCESSES
+=   RANK 1 PID 20632 RUNNING AT Kayros-PC
+=   EXIT STATUS: -1 (ffffffff)
+===================================================================================
+
+===================================================================================
+=   BAD TERMINATION OF ONE OF YOUR APPLICATION PROCESSES
+=   RANK 2 PID 17640 RUNNING AT Kayros-PC
+=   EXIT STATUS: -1 (ffffffff)
+===================================================================================

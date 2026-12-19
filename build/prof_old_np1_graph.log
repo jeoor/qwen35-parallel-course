@@ -1,0 +1,22 @@
+WARNING: CPU context switches trace requires administrative privileges, disabling.
+WARNING: CPU sampling requires administrative privileges, disabling.
+Collecting data...
+Generating 'C:\Users\Kayro\AppData\Local\Temp\nsys-Kayro\nsys-report-95db.qdstrm'
+
+[1/1] [0%                          ] prof_old_np1_graph.nsys-rep
+[1/1] [0%                          ] prof_old_np1_graph.nsys-rep
+[1/1] [1%                          ] prof_old_np1_graph.nsys-rep
+[1/1] [2%                          ] prof_old_np1_graph.nsys-rep
+[1/1] [5%                          ] prof_old_np1_graph.nsys-rep
+[1/1] [8%                          ] prof_old_np1_graph.nsys-rep
+[1/1] [12%                         ] prof_old_np1_graph.nsys-rep
+[1/1] [=16%                        ] prof_old_np1_graph.nsys-rep
+[1/1] [==19%                       ] prof_old_np1_graph.nsys-rep
+[1/1] [==20%                       ] prof_old_np1_graph.nsys-rep
+[1/1] [=======================93%  ] prof_old_np1_graph.nsys-rep
+[1/1] [=======================96%  ] prof_old_np1_graph.nsys-rep
+[1/1] [========================98% ] prof_old_np1_graph.nsys-rep
+[1/1] [========================100%] prof_old_np1_graph.nsys-rep
+[1/1] [========================100%] prof_old_np1_graph.nsys-rep
+Generated:
+	D:\Projects\prallal\build\prof_old_np1_graph.nsys-rep

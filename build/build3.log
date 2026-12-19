@@ -1,0 +1,78 @@
+适用于 .NET Framework MSBuild 版本 18.11.1-1.26513.3+940033be3
+
+  cpp-httplib.vcxproj -> D:\Projects\prallal\build-base\vendor\cpp-httplib\Release\cpp-httplib.lib
+  llama-common-base.vcxproj -> D:\Projects\prallal\build-base\common\Release\llama-common-base.lib
+  vendor-hash.vcxproj -> D:\Projects\prallal\build-base\vendor\hash\Release\vendor-hash.lib
+  ggml-base.vcxproj -> D:\Projects\prallal\build-base\bin\Release\ggml-base.dll
+  1>Provisioning UI assets
+  vendor-wuffs.vcxproj -> D:\Projects\prallal\build-base\vendor\wuffs\Release\vendor-wuffs.lib
+  -- UI: downloading from b13364: https://huggingface.co/buckets/ggml-org/llama-ui/resolve/b13364/dist.tar.gz
+  ggml-cpu.vcxproj -> D:\Projects\prallal\build-base\bin\Release\ggml-cpu.dll
+  ggml-cuda.vcxproj -> D:\Projects\prallal\build-base\bin\Release\ggml-cuda.dll
+  -- UI: download dist.tar.gz.sha256 from b13364 failed: "Timeout was reached"
+  -- UI: downloading from latest: https://huggingface.co/buckets/ggml-org/llama-ui/resolve/latest/dist.tar.gz
+  -- UI: download dist.tar.gz.sha256 from latest failed: "Timeout was reached"
+  -- UI: HF download failed
+  CMake Warning at D:/Projects/prallal/llama.cpp/scripts/ui-assets.cmake:686 (message):
+    UI: no assets available - building without an embedded UI.  In a
+    disconnected environment, download the pre-built UI from a llama.cpp
+    release at https://github.com/ggml-org/llama.cpp/releases and extract to
+    ui/apps/chat/dist.
+  
+  -- UI: assets unchanged, skipping embedding
+  
+  ggml.vcxproj -> D:\Projects\prallal\build-base\bin\Release\ggml.dll
+  llama-ui.vcxproj -> D:\Projects\prallal\build-base\ui\apps\chat\Release\llama-ui.lib
+C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Microsoft\VC\v180\Microsoft.CppBuild.targets(1150,5): warning MSB8027: 名为 llama.cpp 的两个或更多文件将生成到同一位置的输出。这会导致错误的生成结果。   调用的文件是 D:\Projects\prallal\llama.cpp\src\llama.cpp, D:\Projects\prallal\llama.cpp\src\models\llama.cpp。 [D:\Projects\prallal\build-base\src\llama.vcxproj]
+  llama.vcxproj -> D:\Projects\prallal\build-base\bin\Release\llama.dll
+  gpt-oss.cpp
+  Auto build dll exports
+  gemma4.cpp
+  llm-jp-harmony.cpp
+  deepseek.cpp
+  lfm2.cpp
+  minicpm5.cpp
+  muse-glimmer.cpp
+  minimax-m3.cpp
+  ministral3.cpp
+  inkling.cpp
+  kimi-k2.cpp
+  kimi-k3.cpp
+  k2-horizon.cpp
+  gigachat-v3.cpp
+  harmony-xml.cpp
+  functionary-v3-2.cpp
+  apertus.cpp
+  ling3.cpp
+  cohere2moe.cpp
+  parsers.cpp
+  mtmd.vcxproj -> D:\Projects\prallal\build-base\bin\Release\mtmd.dll
+  qwen3-coder.cpp
+  muse-spark.cpp
+  translate-gemma.cpp
+  olala.cpp
+  arg.cpp
+  chat-auto-parser-generator.cpp
+  chat-auto-parser-helpers.cpp
+  chat-peg-parser.cpp
+  chat-diff-analyzer.cpp
+  chat.cpp
+  console.cpp
+  common.cpp
+  json-schema-to-grammar.cpp
+  download.cpp
+  imatrix-loader.cpp
+  fit.cpp
+  json-schema.cpp
+  llguidance.cpp
+  debug.cpp
+  hf-cache.cpp
+  log.cpp
+  ngram-map.cpp
+  ngram-cache.cpp
+  peg-parser.cpp
+  preset.cpp
+  reasoning-budget.cpp
+  sampling.cpp
+  speculative.cpp
+D:\Projects\prallal\llama.cpp\common\speculative.cpp(1395,58): error C2065: “n_draft”: 未声明的标识符 [D:\Projects\prallal\build-base\common\llama-common.vcxproj]

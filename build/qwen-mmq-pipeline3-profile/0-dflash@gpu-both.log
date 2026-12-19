@@ -1,0 +1,6 @@
+WARNING: CPU context switches trace requires administrative privileges, disabling.
+Collecting data...
+Generating 'C:\Users\Kayro\AppData\Local\Temp\nsys-Kayro\nsys-report-e65c.qdstrm'
+[1/1] [0%                          ] 0-dflash@gpu-both.nsys-rep[1/1] [0%                          ] 0-dflash@gpu-both.nsys-rep[1/1] [1%                          ] 0-dflash@gpu-both.nsys-rep[1/1] [2%                          ] 0-dflash@gpu-both.nsys-rep[1/1] [5%                          ] 0-dflash@gpu-both.nsys-rep[1/1] [7%                          ] 0-dflash@gpu-both.nsys-rep[1/1] [10%                         ] 0-dflash@gpu-both.nsys-rep[1/1] [13%                         ] 0-dflash@gpu-both.nsys-rep[1/1] [=17%                        ] 0-dflash@gpu-both.nsys-rep[1/1] [==19%                       ] 0-dflash@gpu-both.nsys-rep[1/1] [==20%                       ] 0-dflash@gpu-both.nsys-rep[1/1] [=======================93%  ] 0-dflash@gpu-both.nsys-rep[1/1] [=======================96%  ] 0-dflash@gpu-both.nsys-rep[1/1] [========================98% ] 0-dflash@gpu-both.nsys-rep[1/1] [========================100%] 0-dflash@gpu-both.nsys-rep[1/1] [========================100%] 0-dflash@gpu-both.nsys-rep
+Generated:
+	D:\Projects\prallal\build\qwen-mmq-pipeline3-profile\0-dflash@gpu-both.nsys-rep

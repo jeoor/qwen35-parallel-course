@@ -1,0 +1,2 @@
+course_search MPI ranks=3 worker_threads=2 mode=all-serial
+course_search 4512 branch results agree with serial reference

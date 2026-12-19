@@ -1,0 +1,4 @@
+mode,case,repeats,decode_median,decode_min,decode_max,ratio_to_plain,total_ms,ttft_ms,exact_plain,exact_serial_search,exact_plain_trials,exact_serial_trials,text_checks,task_checks
+mpi-dflash-fixed@gpu-both,chinese_network,1,61.33,61.33,61.33,,4309.89,151.25,0,0,0,0,0,0
+mpi-dflash-fixed@gpu-both,technical,1,105.61,105.61,105.61,,1946.54,136.7,0,0,0,0,0,0
+mpi-dflash-fixed@gpu-both,chinese,1,95.96,95.96,95.96,,2117.36,126.27,0,0,0,0,0,0

@@ -1,0 +1,32 @@
+course_search MPI ranks=3 worker_threads=2 mode=overlap
+0.00.079.477 I srv  llama_server: initializing ...
+0.00.079.510 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.080.868 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.089.824 I srv    load_model: loading model 'D:\AI\Models\huggingface\hub\models--unsloth--Qwen3.5-9B-GGUF\snapshots\3885219b6810b007914f3a7950a8d1b469d598a5\Qwen3.5-9B-Q4_K_M.gguf'
+0.01.078.600 E llama_init_from_model: failed to initialize the context: dflash requires ctx_other to be set (this warning is normal during memory fitting)
+0.01.143.412 W operator (): failed to measure the memory of the extra model, fitting without it: failed to create llama_context from model
+0.04.543.085 I cmn          init: llama threadpool init, n_threads = 4
+0.04.641.090 I common_speculative_init_result: loading draft model 'D:\AI\Models\Qwen3.5-9B-DFlash\qwen3.5-9b-dflash-Q4_K_M.gguf'
+0.05.456.913 W llama_context: DFlash draft has no rope sections but the target uses M-RoPE, using [64, 0, 0, 0]
+0.05.463.460 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 2048, kv_unified = 'false'
+0.05.463.879 I common_speculative_impl_draft_dflash: adding speculative implementation 'draft-dflash'
+0.05.463.885 I common_speculative_impl_draft_dflash: - n_max=8, n_min=0, p_min=0.00
+0.05.463.886 I common_speculative_impl_draft_dflash: - block_size=16, mask_token_id=248077, n_extract=8
+0.05.464.145 I init: DFlash target features via device buffer
+0.05.495.386 I srv  server_run_i: model loaded
+0.05.495.523 I srv  server_on_li: listening on http://127.0.0.1:8148
+0.05.561.783 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+0.05.561.862 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+course_search task=0 workers=2 threads=2 calls=65 hits=0 bytes=36824 exposed_wait_us=1159 worker_max_us=942
+0.07.886.170 I slot print_timing: id  0 | task 0 | prompt eval time =     124.34 ms /    25 tokens (    4.97 ms per token,   201.07 tokens per second)
+0.07.886.177 I slot print_timing: id  0 | task 0 |        eval time =    2199.93 ms /   192 tokens (   11.52 ms per token,    86.82 tokens per second)
+0.07.886.208 I slot print_timing: id  0 | task 0 |       total time =    2324.27 ms /   217 tokens
+0.07.886.209 I slot print_timing: id  0 | task 0 |    graphs reused =         59
+0.07.886.210 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)
+0.07.886.224 I slot print_timing: id  0 | task 0 | draft acceptance = 0.38720 (  127 accepted /   328 generated), mean len =  3.02
+0.07.886.301 I slot      release: id  0 | task 0 | stop processing: n_tokens = 216, truncated = 0
+[mpiexec@Kayros-PC] Error: Downstream from host Kayros-PC exited abnormally
+[mpiexec@Kayros-PC] Trying to close other downstreams
+[mpiexec@Kayros-PC] HYD_sock_write (..\windows\src\hydra_sock.c:387): write error (errno = 2)
+[mpiexec@Kayros-PC] wmain (mpiexec.c:2042): assert (pg->intel.exitcodes != NULL) failed
+[mpiexec@Kayros-PC] HYD_sock_write (..\windows\src\hydra_sock.c:387): write error (errno = 2)

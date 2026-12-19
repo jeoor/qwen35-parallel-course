@@ -1,0 +1,7 @@
+mode,case,repeats,decode_median,decode_min,decode_max,ratio_to_plain,total_ms,ttft_ms,exact_plain,exact_serial_search,exact_plain_trials,exact_serial_trials,text_checks,task_checks
+mpi-dflash-fixed,technical,3,103.4,101.51,103.48,,1956.16,107.92,0,0,0,0,0,0
+mpi-dflash-fixed,chinese,3,94.61,93.26,95.0,,2165.13,153.48,0,0,0,0,0,0
+mpi-dflash-fixed@clone,technical,3,100.91,100.72,100.94,,1989.43,96.13,0,0,0,0,0,0
+mpi-dflash-fixed@clone,chinese,3,92.09,92.08,92.2,,2211.97,137.13,0,0,0,0,0,0
+mpi-dflash-fixed@reference,technical,3,99.71,97.62,99.82,,2021.83,105.21,0,0,0,0,0,0
+mpi-dflash-fixed@reference,chinese,3,89.55,89.16,90.7,,2259.24,128.09,0,0,0,0,0,0

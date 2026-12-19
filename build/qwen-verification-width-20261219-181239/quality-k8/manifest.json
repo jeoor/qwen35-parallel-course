@@ -1,0 +1,87 @@
+{
+  "commit": "d525f61eb8e29a431dcc4581c58bab40225d1fcb",
+  "model": "D:\\AI\\Models\\huggingface\\hub\\models--unsloth--Qwen3.5-9B-GGUF\\snapshots\\3885219b6810b007914f3a7950a8d1b469d598a5\\Qwen3.5-9B-Q4_K_M.gguf",
+  "draft": "D:\\AI\\Models\\Qwen3.5-9B-DFlash\\qwen3.5-9b-dflash-Q4_K_M.gguf",
+  "args": {
+    "modes": "['mpi-dflash-fixed@gpu-both']",
+    "cases": "['math', 'grade_net', 'grade_extract', 'grade_code']",
+    "rounds": "1",
+    "warmups": "1",
+    "width": "8",
+    "draft_p_min": "None",
+    "backend_sampling": "False",
+    "ranks": "3",
+    "threads": "4",
+    "out": "build\\qwen-verification-width-20261219-181239\\quality-k8",
+    "exe": "D:\\Projects\\prallal\\build-base\\bin\\Release\\llama-server.exe",
+    "profile": "None"
+  },
+  "cases": {
+    "math": [
+      "A shop has 18 boxes of 12 parts and sells 79 parts. How many parts remain? Show the calculation.\nAnswer:",
+      128
+    ],
+    "grade_net": [
+      "用简体中文回答。每项只写一句，分别说明路由器、交换机和无线接入点的作用。最后用一行箭头给出组网示例。总计不要超过180字。\n答：",
+      384
+    ],
+    "grade_extract": [
+      "从下列三条记录中找出已确认的门禁编号，只输出编号。旧草案为 HORIZON-731。作废记录为 HORIZON-173。已确认编号为 HORIZON-317。\n答：",
+      96
+    ],
+    "grade_code": [
+      "Return only Python code for a function named count_even(values). It returns how many integers in values are even. Correctly handle an empty list and negative integers. No examples or explanation.\n",
+      240
+    ]
+  },
+  "commands": [
+    [
+      0,
+      "mpi-dflash-fixed@gpu-both",
+      [
+        "C:\\Program Files (x86)\\Intel\\oneAPI\\mpi\\latest\\bin\\mpiexec.exe",
+        "-localonly",
+        "-n",
+        "3",
+        "D:\\Projects\\prallal\\build-base\\bin\\Release\\llama-server.exe",
+        "-m",
+        "D:\\AI\\Models\\huggingface\\hub\\models--unsloth--Qwen3.5-9B-GGUF\\snapshots\\3885219b6810b007914f3a7950a8d1b469d598a5\\Qwen3.5-9B-Q4_K_M.gguf",
+        "-ngl",
+        "99",
+        "-np",
+        "1",
+        "-c",
+        "2048",
+        "-b",
+        "256",
+        "-ub",
+        "64",
+        "-fa",
+        "on",
+        "-t",
+        "4",
+        "-tb",
+        "4",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "5704",
+        "--spec-type",
+        "ngram-simple,draft-dflash",
+        "-md",
+        "D:\\AI\\Models\\Qwen3.5-9B-DFlash\\qwen3.5-9b-dflash-Q4_K_M.gguf",
+        "-ngld",
+        "99",
+        "--spec-draft-n-max",
+        "8",
+        "--spec-draft-n-ubatch",
+        "64",
+        "--spec-ngram-simple-size-n",
+        "4",
+        "--spec-ngram-simple-size-m",
+        "8"
+      ]
+    ]
+  ],
+  "model_sha256": "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8"
+}

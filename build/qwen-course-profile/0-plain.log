@@ -1,0 +1,6 @@
+WARNING: CPU context switches trace requires administrative privileges, disabling.
+Collecting data...
+Generating 'C:\Users\Kayro\AppData\Local\Temp\nsys-Kayro\nsys-report-773e.qdstrm'
+[1/1] [0%                          ] 0-plain.nsys-rep[1/1] [0%                          ] 0-plain.nsys-rep[1/1] [1%                          ] 0-plain.nsys-rep[1/1] [2%                          ] 0-plain.nsys-rep[1/1] [5%                          ] 0-plain.nsys-rep[1/1] [13%                         ] 0-plain.nsys-rep[1/1] [==19%                       ] 0-plain.nsys-rep[1/1] [==20%                       ] 0-plain.nsys-rep[1/1] [=======================93%  ] 0-plain.nsys-rep[1/1] [=======================96%  ] 0-plain.nsys-rep[1/1] [========================98% ] 0-plain.nsys-rep[1/1] [========================100%] 0-plain.nsys-rep[1/1] [========================100%] 0-plain.nsys-rep
+Generated:
+	D:\Projects\prallal\build\qwen-course-profile\0-plain.nsys-rep

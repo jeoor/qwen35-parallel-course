@@ -1,0 +1,20 @@
+# Local build outputs and generated profiler data
+build/
+build-base/
+*.sqlite
+*.sqlite-journal
+*.nsys-rep
+*.zip
+*.7z
+
+# Local backups
+课程简化前备份/
+投机验证定稿前备份/
+
+# Python caches
+__pycache__/
+*.pyc
+
+# Local environment and tool state
+.env
+.venv/

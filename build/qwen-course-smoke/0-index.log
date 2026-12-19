@@ -1,0 +1,11 @@
+0.00.082.519 I srv  llama_server: initializing ...
+0.00.082.547 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.083.551 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.094.726 I srv    load_model: loading model 'D:\AI\Models\huggingface\hub\models--unsloth--Qwen3.5-9B-GGUF\snapshots\3885219b6810b007914f3a7950a8d1b469d598a5\Qwen3.5-9B-Q4_K_M.gguf'
+0.04.534.004 I cmn          init: llama threadpool init, n_threads = 4
+0.04.658.030 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 2048, kv_unified = 'false'
+0.04.665.750 I srv  server_run_i: model loaded
+0.04.665.900 I srv  server_on_li: listening on http://127.0.0.1:4748
+0.04.846.653 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+0.04.846.702 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+D:\Projects\prallal\llama.cpp\src\llama-context.cpp:3027: GGML_ASSERT(n_outputs_max <= cparams.n_outputs_max) failed

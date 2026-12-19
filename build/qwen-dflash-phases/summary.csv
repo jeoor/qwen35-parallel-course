@@ -1,0 +1,2 @@
+mode,case,repeats,decode_median,decode_min,decode_max,ratio_to_plain,total_ms,ttft_ms,exact_plain,exact_serial_search,exact_plain_trials,exact_serial_trials,text_checks,task_checks
+dflash,technical,1,89.08,89.08,89.08,,2358.25,211.13,0,0,0,0,0,0

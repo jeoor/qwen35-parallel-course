@@ -1,0 +1,10 @@
+mode,case,repeats,decode_median,decode_min,decode_max,ratio_to_plain,total_ms,ttft_ms,exact_plain,exact_serial_search,exact_plain_trials,exact_serial_trials,text_checks,task_checks
+plain,technical,1,42.2,42.2,42.2,1.0,4630.97,104.18,1,0,1,0,0,0
+plain,copy,1,42.0,42.0,42.0,1.0,6686.51,615.21,1,0,1,0,0,1
+plain,rewrite,1,42.14,42.14,42.14,1.0,6510.44,458.59,1,0,1,0,0,1
+dflash,technical,1,76.5,76.5,76.5,1.813,3009.79,512.76,0,0,1,0,0,0
+dflash,copy,1,119.51,119.51,119.51,2.845,2787.02,652.22,1,0,1,0,0,1
+dflash,rewrite,1,108.36,108.36,108.36,2.571,2822.35,466.62,1,0,1,0,0,1
+dflash-adaptive,technical,1,67.92,67.92,67.92,1.61,2959.46,146.85,1,0,1,0,0,0
+dflash-adaptive,copy,1,107.81,107.81,107.81,2.567,3056.95,691.0,1,0,1,0,0,1
+dflash-adaptive,rewrite,1,123.68,123.68,123.68,2.935,2605.13,543.11,0,0,1,0,0,1

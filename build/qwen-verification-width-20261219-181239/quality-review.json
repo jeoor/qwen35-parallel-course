@@ -1,0 +1,23 @@
+{
+  "math": {
+    "exact_both": true,
+    "k4_score": true,
+    "k8_score": true
+  },
+  "grade_net": {
+    "exact_both": true,
+    "k4_score": null,
+    "k8_score": null,
+    "review": "两组职责说明一致，组网箭头将终端串在同一条线上，示意存在局限。"
+  },
+  "grade_extract": {
+    "exact_both": true,
+    "k4_score": true,
+    "k8_score": true
+  },
+  "grade_code": {
+    "exact_both": true,
+    "k4_score": true,
+    "k8_score": true
+  }
+}
