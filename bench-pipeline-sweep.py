@@ -12,6 +12,11 @@ Usage (from the repository root):
         --ubatches 64 128 --rounds 2 --port 9981 --out build/my-sweep
     python bench-pipeline-sweep.py --policies adaptive-v3 --blocks 2 \
         --ubatches 64 128 --out build/pipeline-sweep-blocks2
+    python bench-pipeline-sweep.py --policies native --spec-type draft-dflash \
+        --draft-model D:\\AI\\Models\\Qwen3.5-9B-DFlash\\qwen3.5-9b-dflash-Q4_K_M.gguf \
+        --fast-greedy allow --extra-env LLAMA_COURSE_BATCH_GREEDY=1 \
+        --extra-env LLAMA_COURSE_DFLASH_GPU_GREEDY=1 --n-batch 512 --ubatches 64 128 \
+        --out build/pipeline-sweep-dflash
     python bench-pipeline-sweep.py --dry-run
     python bench-pipeline-sweep.py --help
 
@@ -31,6 +36,22 @@ Adaptive-v3 block override (--blocks N):
     each run's env record. When --blocks is omitted the variable is not set at
     all (even if present in the parent environment). The server clamps N to
     [min_blocks, max_blocks] and logs the effective blocks= value.
+
+n_batch, DFlash and environment switches:
+    --n-batch N (default 256) passes -b N to the server; every --ubatches value
+    must be <= N.
+    --spec-type none (default) keeps --spec-type none. --spec-type draft-dflash
+    appends -md <draft> -ngld 99 --spec-draft-n-max 8 --spec-draft-n-ubatch 64
+    --spec-type draft-dflash. The draft path comes from --draft-model, else
+    QWEN_COURSE_DRAFT, else the Qwen3.5-9B-DFlash default from bench-qwen.py.
+    draft-dflash disables the prefill scheduler: --policies must be native only,
+    and any course_prefill policy= log line fails validation.
+    --fast-greedy disable (default) sets LLAMA_COURSE_DISABLE_FAST_GREEDY=1;
+    --fast-greedy allow leaves it unset for the DFlash deployment path.
+    --extra-env KEY=VALUE (repeatable) accepts only LLAMA_COURSE_ or
+    GGML_CUDA_COURSE_ keys other than the dedicated flag variables; entries are
+    applied after inherited LLAMA_COURSE_*/GGML_CUDA_COURSE_* are cleared and
+    are recorded in manifest and per-run commands/commands env.
 
 A run with a non-native policy must log at least one line with the expected
 policy id (and no line with a different id) when any burst uses concurrency > 1.
@@ -122,7 +143,7 @@ POLICY_LOG_RE = re.compile(r"course_prefill policy=(\d+)")
 
 SERVER_SLOTS = 4
 SERVER_CONTEXT = 4096
-SERVER_BATCH = 256
+DEFAULT_N_BATCH = 256
 SERVER_THREADS = 4
 DEFAULT_CONCURRENCIES = (1, 2, 4)
 DEFAULT_WARMUP_CONCURRENCY = 4
@@ -130,8 +151,18 @@ DEFAULT_STARTUP_TIMEOUT_S = 180.0
 STAGGER_READY_TIMEOUT_S = 10.0
 SHUTDOWN_TIMEOUT_S = 20.0
 PORT_RELEASE_TIMEOUT_S = 10.0
+SPEC_TYPES = ("none", "draft-dflash")
+FAST_GREEDY_MODES = ("disable", "allow")
+DFLASH_DRAFT_N_MAX = 8
+DFLASH_DRAFT_N_UBATCH = 64
 
 CLEAR_ENV_PREFIXES = ("LLAMA_COURSE_", "GGML_CUDA_COURSE_")
+EXTRA_ENV_PREFIXES = ("LLAMA_COURSE_", "GGML_CUDA_COURSE_")
+RESERVED_ENV_KEYS = (
+    "LLAMA_COURSE_PREFILL",
+    "LLAMA_COURSE_PREFILL_BLOCKS",
+    "LLAMA_COURSE_DISABLE_FAST_GREEDY",
+)
 INHERITED_ENV_PREFIXES = (
     "CUDA",
     "GGML_",
@@ -169,6 +200,7 @@ except FileNotFoundError as err:
 
 DEFAULT_BINARY = Path(BENCH_QWEN["BIN"])
 DEFAULT_MODEL = Path(BENCH_QWEN["MODEL"])
+DRAFT_DEFAULT = Path(BENCH_QWEN["DRAFT"])
 MPI_DIR = Path(BENCH_QWEN["MPI"]).parent
 REPEAT = BENCH_QWEN["REPEAT"]
 http_request = BENCH_QWEN["request"]
@@ -271,12 +303,7 @@ def concurrency_value(text):
 
 
 def ubatch_value(text):
-    value = positive_int(text)
-    if value > SERVER_BATCH:
-        raise argparse.ArgumentTypeError(
-            f"must be <= {SERVER_BATCH} (the server is started with -b {SERVER_BATCH})"
-        )
-    return value
+    return positive_int(text)
 
 
 def port_value(text):
@@ -303,6 +330,35 @@ def blocks_value(text):
     return value
 
 
+def parse_extra_env(items):
+    entries = []
+    seen = set()
+    for raw in items:
+        if "=" not in raw:
+            raise ValueError(f"expected KEY=VALUE, got {raw!r}")
+        key, value = raw.split("=", 1)
+        if not key:
+            raise ValueError(f"empty key in {raw!r}")
+        if not key.startswith(EXTRA_ENV_PREFIXES):
+            raise ValueError(
+                f"key {key!r} must start with one of {', '.join(EXTRA_ENV_PREFIXES)}"
+            )
+        if not re.fullmatch(r"[A-Z0-9_]+", key):
+            raise ValueError(f"key {key!r} must contain only A-Z, 0-9 and _")
+        if key in RESERVED_ENV_KEYS:
+            raise ValueError(
+                f"key {key!r} is controlled by a dedicated flag; "
+                "use --policies/--blocks/--fast-greedy instead"
+            )
+        if key in seen:
+            raise ValueError(f"duplicate key {key!r}")
+        if "\x00" in value:
+            raise ValueError(f"value for {key!r} must not contain NUL")
+        seen.add(key)
+        entries.append({"key": key, "value": value})
+    return entries
+
+
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(
         description=(
@@ -324,7 +380,7 @@ def parse_args(argv=None):
         type=ubatch_value,
         default=[64, 128, 256],
         metavar="UB",
-        help="server -ub values; each is passed to llama-server as -ub <UB> (logical batch stays 256)",
+        help="server -ub values; each is passed as -ub <UB> and must be <= --n-batch",
     )
     parser.add_argument("--rounds", type=positive_int, default=3, help="interleaved rounds (trials per policy x ubatch)")
     parser.add_argument(
@@ -345,6 +401,50 @@ def parse_args(argv=None):
         type=Path,
         default=None,
         help="llama-server executable (default: build-base/bin/Release/llama-server.exe from bench-qwen.py)",
+    )
+    parser.add_argument(
+        "--draft-model",
+        type=Path,
+        default=None,
+        help=(
+            "draft GGUF for --spec-type draft-dflash (default: QWEN_COURSE_DRAFT or the "
+            "Qwen3.5-9B-DFlash path from bench-qwen.py)"
+        ),
+    )
+    parser.add_argument(
+        "--n-batch",
+        type=positive_int,
+        default=DEFAULT_N_BATCH,
+        metavar="N",
+        help="server logical batch size (-b N); every --ubatches value must be <= N",
+    )
+    parser.add_argument(
+        "--spec-type",
+        choices=SPEC_TYPES,
+        default="none",
+        help=(
+            "server --spec-type mode; draft-dflash adds the DFlash draft flags and disables "
+            "the prefill scheduler (native policy only)"
+        ),
+    )
+    parser.add_argument(
+        "--fast-greedy",
+        choices=FAST_GREEDY_MODES,
+        default="disable",
+        help=(
+            "disable sets LLAMA_COURSE_DISABLE_FAST_GREEDY=1 (default); allow leaves it unset "
+            "for the DFlash deployment path"
+        ),
+    )
+    parser.add_argument(
+        "--extra-env",
+        action="append",
+        default=[],
+        metavar="KEY=VALUE",
+        help=(
+            "repeatable child-only environment override; key must start with LLAMA_COURSE_ or "
+            "GGML_CUDA_COURSE_ and must not be one of the dedicated flag variables"
+        ),
     )
     parser.add_argument(
         "--concurrencies",
@@ -392,6 +492,21 @@ def parse_args(argv=None):
     args.policies = dedupe(args.policies)
     args.ubatches = dedupe(args.ubatches)
     args.concurrencies = dedupe(args.concurrencies)
+    try:
+        args.extra_env = parse_extra_env(args.extra_env)
+    except ValueError as err:
+        parser.error(f"--extra-env: {err}")
+    if any(ubatch > args.n_batch for ubatch in args.ubatches):
+        parser.error(
+            f"every --ubatches value must be <= --n-batch ({args.n_batch}); got {args.ubatches}"
+        )
+    if args.draft_model is not None and args.spec_type != "draft-dflash":
+        parser.error("--draft-model requires --spec-type draft-dflash")
+    if args.spec_type == "draft-dflash" and any(policy != "native" for policy in args.policies):
+        parser.error(
+            "--spec-type draft-dflash disables the prefill scheduler (no course_prefill logs); "
+            "use --policies native"
+        )
     if args.blocks is not None and "adaptive-v3" not in args.policies:
         parser.error(
             "--blocks only applies to adaptive-v3; include adaptive-v3 in --policies or omit --blocks"
@@ -437,27 +552,49 @@ def build_plan(policies, ubatches, rounds):
     return plan
 
 
-def server_command(binary, model, port, ubatch):
-    """Server argv based on bench-pipeline.py, with -ub taken from the sweep."""
+def spec_flags(spec_type, draft=None):
+    if spec_type == "draft-dflash":
+        if draft is None:
+            raise ValueError("spec-type draft-dflash requires a draft model path")
+        return [
+            "-md", str(draft),
+            "-ngld", "99",
+            "--spec-draft-n-max", str(DFLASH_DRAFT_N_MAX),
+            "--spec-draft-n-ubatch", str(DFLASH_DRAFT_N_UBATCH),
+            "--spec-type", "draft-dflash",
+        ]
+    return ["--spec-type", "none"]
+
+
+def resolve_draft(args):
+    return (
+        args.draft_model if args.draft_model is not None else DRAFT_DEFAULT
+    ).expanduser().resolve()
+
+
+def server_command(binary, model, port, ubatch, n_batch=DEFAULT_N_BATCH, spec_type="none", draft=None):
+    """Server argv based on bench-pipeline.py, with -ub from the sweep and optional DFlash flags."""
     return [
         str(binary),
         "-m", str(model),
         "-ngl", "99",
         "-np", str(SERVER_SLOTS),
         "-c", str(SERVER_CONTEXT),
-        "-b", str(SERVER_BATCH),
+        "-b", str(n_batch),
         "-ub", str(ubatch),
         "-fa", "on",
         "-t", str(SERVER_THREADS),
         "-tb", str(SERVER_THREADS),
-        "--spec-type", "none",
+    ] + spec_flags(spec_type, draft) + [
         "--host", "127.0.0.1",
         "--port", str(port),
     ]
 
 
-def build_server_env(policy, blocks=None):
-    """Child-only environment: bench-pipeline.py clearing/overrides plus adaptive-v3 blocks."""
+def build_server_env(policy, blocks=None, fast_greedy="disable", extra_env=None):
+    """Child-only environment: clearing, bench-pipeline overrides, blocks, fast-greedy and extra env."""
+    if fast_greedy not in FAST_GREEDY_MODES:
+        raise ValueError(f"unknown fast_greedy mode: {fast_greedy!r}")
     env = os.environ.copy()
     cleared = {}
     for key in list(env):
@@ -472,7 +609,13 @@ def build_server_env(policy, blocks=None):
     path_prefix = str(MPI_DIR)
     env["PATH"] = path_prefix + os.pathsep + env.get("PATH", "")
     env["LLAMA_COURSE_PREFILL"] = POLICY_ENV[policy]
-    env["LLAMA_COURSE_DISABLE_FAST_GREEDY"] = "1"
+    set_env = {"LLAMA_COURSE_PREFILL": POLICY_ENV[policy]}
+    disable_fast_greedy = fast_greedy == "disable"
+    if disable_fast_greedy:
+        env["LLAMA_COURSE_DISABLE_FAST_GREEDY"] = "1"
+        set_env["LLAMA_COURSE_DISABLE_FAST_GREEDY"] = "1"
+    else:
+        env.pop("LLAMA_COURSE_DISABLE_FAST_GREEDY", None)
 
     blocks_override = {
         "variable": "LLAMA_COURSE_PREFILL_BLOCKS",
@@ -480,18 +623,35 @@ def build_server_env(policy, blocks=None):
         "applied": False,
         "reason": "not requested" if blocks is None else "only adaptive-v3 receives this override",
     }
-    set_env = {
-        "LLAMA_COURSE_PREFILL": POLICY_ENV[policy],
-        "LLAMA_COURSE_DISABLE_FAST_GREEDY": "1",
-    }
     if blocks is not None and policy == "adaptive-v3":
         env["LLAMA_COURSE_PREFILL_BLOCKS"] = str(blocks)
         set_env["LLAMA_COURSE_PREFILL_BLOCKS"] = str(blocks)
         blocks_override["applied"] = True
         blocks_override["reason"] = "passed to adaptive-v3 child process"
 
+    extra_entries = []
+    for entry in extra_env or []:
+        key = entry["key"]
+        value = entry["value"]
+        if key == "PATH" or key in set_env or key in RESERVED_ENV_KEYS:
+            raise ValueError(f"extra-env key {key!r} conflicts with a controlled environment variable")
+        env[key] = value
+        set_env[key] = value
+        extra_entries.append({"key": key, "value": value})
+
     record = {
         "set": set_env,
+        "fast_greedy": {
+            "mode": fast_greedy,
+            "variable": "LLAMA_COURSE_DISABLE_FAST_GREEDY",
+            "set": disable_fast_greedy,
+            "value": "1" if disable_fast_greedy else None,
+            "note": (
+                "disable sets LLAMA_COURSE_DISABLE_FAST_GREEDY=1 (bench-pipeline default); "
+                "allow leaves it unset after inherited LLAMA_COURSE_* were cleared"
+            ),
+        },
+        "extra_env": extra_entries,
         "path_prefix": path_prefix,
         "cleared_prefixes": list(CLEAR_ENV_PREFIXES),
         "cleared_inherited": cleared,
@@ -565,6 +725,58 @@ def blocks_manifest(args):
             "other selected policies do not receive it. When --blocks is omitted the variable is not "
             "set at all. The server clamps N to [min_blocks, max_blocks] and logs the effective "
             "blocks= value in `course_prefill policy=... blocks=...`."
+        ),
+    }
+
+
+def spec_manifest(args, draft, draft_identity=None):
+    dflash = args.spec_type == "draft-dflash"
+    return {
+        "type": args.spec_type,
+        "flags": spec_flags(args.spec_type, draft),
+        "draft_model": {
+            "path": str(draft) if dflash else None,
+            "resolved_candidate": str(draft),
+            "identity": draft_identity if dflash else None,
+        },
+        "scheduler_policies_active": not dflash,
+        "allowed_policies": ["native"] if dflash else list(POLICIES),
+        "policy_log_expectation": (
+            "draft-dflash disables the prefill scheduler: no course_prefill policy= log lines are "
+            "expected; only native is allowed and any observed course_prefill line fails validation"
+            if dflash
+            else "non-native policies must show the expected policy id at least once when "
+            "max(concurrencies, warmup_concurrency) > 1, and must not show another non-zero "
+            "policy id; native must not show a non-zero policy id"
+        ),
+        "note": (
+            "draft-dflash appends the bench-qwen.py DFlash flags with "
+            f"--spec-draft-n-max {DFLASH_DRAFT_N_MAX} and --spec-draft-n-ubatch {DFLASH_DRAFT_N_UBATCH}."
+        ),
+    }
+
+
+def fast_greedy_manifest(args):
+    return {
+        "mode": args.fast_greedy,
+        "env_variable": "LLAMA_COURSE_DISABLE_FAST_GREEDY",
+        "value": "1" if args.fast_greedy == "disable" else None,
+        "note": (
+            "disable sets LLAMA_COURSE_DISABLE_FAST_GREEDY=1 on every child (default, "
+            "bench-pipeline.py parity); allow leaves it unset (inherited value is cleared first) "
+            "for the DFlash deployment path."
+        ),
+    }
+
+
+def extra_env_manifest(args):
+    return {
+        "entries": [dict(entry) for entry in args.extra_env],
+        "allowed_prefixes": list(EXTRA_ENV_PREFIXES),
+        "reserved_keys": list(RESERVED_ENV_KEYS),
+        "note": (
+            "Inherited LLAMA_COURSE_* and GGML_CUDA_COURSE_* variables are cleared first; each "
+            "entry is then set explicitly on every child server and recorded in commands[].env."
         ),
     }
 
@@ -798,8 +1010,19 @@ def inspect_server_log(path):
     return info
 
 
-def validate_policy_log(policy, observed, require_observed):
+def validate_policy_log(policy, observed, require_observed, spec_type="none"):
     """Fail closed when the server log does not prove the requested policy ran."""
+    if spec_type != "none":
+        if policy != "native":
+            raise RuntimeError(
+                f"spec-type {spec_type} disables the prefill scheduler; policy {policy} is not supported"
+            )
+        if any(count > 0 for count in observed.values()):
+            raise RuntimeError(
+                f"spec-type {spec_type}: expected no course_prefill policy= log lines, "
+                f"observed {observed}"
+            )
+        return
     expected = POLICY_LOG_ID[policy]
     ids = {int(key): count for key, count in observed.items() if count > 0}
     if policy == "native":
@@ -1219,8 +1442,11 @@ def llama_cpp_metadata():
     return info
 
 
-def build_manifest(args, binary, model, out, plan, warnings):
+def build_manifest(args, binary, model, out, plan, warnings, draft=None):
+    draft = resolve_draft(args) if draft is None else Path(draft).expanduser().resolve()
+    dflash = args.spec_type == "draft-dflash"
     print("Collecting manifest (source hashes, git state, binary/model identity)...", flush=True)
+    draft_identity = file_identity(draft, not args.skip_hashes) if dflash else None
     return {
         "schema_version": SCHEMA_VERSION,
         "created_at": utc_now(),
@@ -1241,6 +1467,11 @@ def build_manifest(args, binary, model, out, plan, warnings):
             "concurrencies": list(args.concurrencies),
             "warmup_concurrency": args.warmup_concurrency,
             "blocks": args.blocks,
+            "n_batch": args.n_batch,
+            "spec_type": args.spec_type,
+            "draft_model": str(draft) if dflash else None,
+            "fast_greedy": args.fast_greedy,
+            "extra_env": [dict(entry) for entry in args.extra_env],
             "port": args.port,
             "model": str(model),
             "binary": str(binary),
@@ -1249,6 +1480,9 @@ def build_manifest(args, binary, model, out, plan, warnings):
             "skip_hashes": args.skip_hashes,
         },
         "blocks_override": blocks_manifest(args),
+        "spec": spec_manifest(args, draft, draft_identity),
+        "fast_greedy": fast_greedy_manifest(args),
+        "extra_env": extra_env_manifest(args),
         "warnings": list(warnings),
         "script": file_identity(Path(__file__).resolve(), True),
         "source_scripts": hash_source_scripts(),
@@ -1270,15 +1504,18 @@ def build_manifest(args, binary, model, out, plan, warnings):
             "model": str(model),
             "slots": SERVER_SLOTS,
             "context": SERVER_CONTEXT,
-            "logical_batch": SERVER_BATCH,
+            "logical_batch": args.n_batch,
+            "n_batch": args.n_batch,
             "ubatches": list(args.ubatches),
             "threads": SERVER_THREADS,
-            "spec_type": "none",
+            "spec_type": args.spec_type,
+            "fast_greedy": args.fast_greedy,
+            "draft_model": str(draft) if dflash else None,
             "host": "127.0.0.1",
             "port": args.port,
             "base_args": ["-ngl", "99", "-np", str(SERVER_SLOTS), "-c", str(SERVER_CONTEXT),
-                          "-b", str(SERVER_BATCH), "-fa", "on", "-t", str(SERVER_THREADS),
-                          "-tb", str(SERVER_THREADS), "--spec-type", "none", "--host", "127.0.0.1"],
+                          "-b", str(args.n_batch), "-fa", "on", "-t", str(SERVER_THREADS),
+                          "-tb", str(SERVER_THREADS)] + spec_flags(args.spec_type, draft) + ["--host", "127.0.0.1"],
             "ubatch_flag": "-ub <ubatch from --ubatches>",
             "blocks_flag": "--blocks <N> -> LLAMA_COURSE_PREFILL_BLOCKS=<N> for adaptive-v3 only",
             "cwd": str(ROOT),
@@ -1298,11 +1535,12 @@ def build_manifest(args, binary, model, out, plan, warnings):
             "cleared_prefixes": list(CLEAR_ENV_PREFIXES),
             "inherited_prefixes_recorded": list(INHERITED_ENV_PREFIXES),
             "fixed_overrides": {
-                "LLAMA_COURSE_DISABLE_FAST_GREEDY": "1",
+                "LLAMA_COURSE_DISABLE_FAST_GREEDY": "1 only with --fast-greedy disable (default); unset with allow",
                 "PATH": f"prefix with {MPI_DIR}",
                 "LLAMA_COURSE_PREFILL_BLOCKS": "only when --blocks is given, adaptive-v3 only",
             },
             "schedule_override": "LLAMA_COURSE_PREFILL = policy name",
+            "extra_env": "entries from --extra-env are set after clearing the prefixes above",
             "note": (
                 "The full inherited environment is not dumped (secrets); per-run command records hold the "
                 "exact overrides, cleared inherited variables, and selected inference-relevant variables."
@@ -1337,6 +1575,10 @@ def build_manifest(args, binary, model, out, plan, warnings):
                 "the server process started by this script is terminated, waited on, killed/taskkilled on "
                 "timeout, and the port release is verified after every run"
             ),
+            "policy_log_validation": (
+                "see manifest.policy_mapping and manifest.spec.policy_log_expectation; draft-dflash "
+                "forbids any course_prefill log line and allows only native"
+            ),
         },
         "order_rule": (
             "round r (1-based): policy order rotated left by r-1 and ubatch order rotated left by r-1; "
@@ -1351,11 +1593,12 @@ def build_manifest(args, binary, model, out, plan, warnings):
 # --------------------------------------------------------------------------- #
 
 class Sweep:
-    def __init__(self, out, args, binary, model, plan, manifest):
+    def __init__(self, out, args, binary, model, plan, manifest, draft=None):
         self.out = Path(out)
         self.args = args
         self.binary = Path(binary)
         self.model = Path(model)
+        self.draft = resolve_draft(args) if draft is None else Path(draft).expanduser().resolve()
         self.plan = plan
         self.manifest = manifest
         self.order = []
@@ -1405,8 +1648,13 @@ class Sweep:
         port = self.args.port if self.args.port != 0 else int(BENCH_QWEN["port_number"]())
         preflight_clean_state(port)
 
-        argv = server_command(self.binary, self.model, port, ubatch)
-        env, env_record = build_server_env(policy, self.args.blocks)
+        argv = server_command(
+            self.binary, self.model, port, ubatch,
+            self.args.n_batch, self.args.spec_type, self.draft,
+        )
+        env, env_record = build_server_env(
+            policy, self.args.blocks, self.args.fast_greedy, self.args.extra_env,
+        )
         blocks_applied = self.args.blocks if policy == "adaptive-v3" else None
         log_rel = Path("logs") / f"{run_id}.log"
         log_path = self.out / log_rel
@@ -1418,6 +1666,11 @@ class Sweep:
             "ubatch": ubatch,
             "policy": policy,
             "port": port,
+            "n_batch": self.args.n_batch,
+            "spec_type": self.args.spec_type,
+            "draft_model": str(self.draft) if self.args.spec_type == "draft-dflash" else None,
+            "fast_greedy": self.args.fast_greedy,
+            "extra_env": [dict(entry) for entry in self.args.extra_env],
             "blocks_requested": self.args.blocks,
             "blocks_applied": blocks_applied,
             "cwd": str(ROOT),
@@ -1529,7 +1782,9 @@ class Sweep:
             raise RuntimeError(run["error"])
         try:
             require_observed = max(list(self.args.concurrencies) + [self.args.warmup_concurrency]) > 1
-            validate_policy_log(policy, run["observed_policy_ids"], require_observed)
+            validate_policy_log(
+                policy, run["observed_policy_ids"], require_observed, self.args.spec_type
+            )
         except Exception as err:
             run["status"] = "failed"
             run["error"] = f"{type(err).__name__}: {err}"
@@ -1578,11 +1833,15 @@ class Sweep:
 # File checks and dry run
 # --------------------------------------------------------------------------- #
 
-def validate_paths(binary, model):
+def validate_paths(binary, model, draft=None):
     if not binary.is_file():
         raise RuntimeError(f"server binary not found: {binary} (use --binary to override)")
     if not model.is_file():
         raise RuntimeError(f"model file not found: {model} (use --model to override)")
+    if draft is not None and not draft.is_file():
+        raise RuntimeError(
+            f"draft model file not found: {draft} (use --draft-model or set QWEN_COURSE_DRAFT)"
+        )
 
 
 def check_output_dir(out):
@@ -1601,11 +1860,25 @@ def prepare_output_dir(out):
     out.mkdir(parents=True, exist_ok=True)
 
 
-def print_dry_run(args, binary, model, out, plan):
+def print_dry_run(args, binary, model, draft, out, plan):
     print("DRY RUN: no server will be started and no files will be written.", flush=True)
     print(f"binary: {binary} ({'exists' if binary.is_file() else 'missing'})")
     print(f"model:  {model} ({'exists' if model.is_file() else 'missing'})")
     print(f"out:    {out}")
+    print(f"n_batch: {args.n_batch} (-b); ubatches must be <= n_batch")
+    if args.spec_type == "draft-dflash":
+        print(f"spec: draft-dflash; draft: {draft} ({'exists' if draft.is_file() else 'missing'})")
+    else:
+        print("spec: none")
+    fast_greedy_value = "=1" if args.fast_greedy == "disable" else " unset"
+    print(f"fast_greedy: {args.fast_greedy} (LLAMA_COURSE_DISABLE_FAST_GREEDY{fast_greedy_value})")
+    if args.extra_env:
+        print(
+            "extra_env: "
+            + " ".join(f"{entry['key']}={entry['value']}" for entry in args.extra_env)
+        )
+    else:
+        print("extra_env: none")
     print(f"policies: {', '.join(args.policies)}")
     print(f"ubatches: {', '.join(str(value) for value in args.ubatches)}")
     print(
@@ -1639,18 +1912,23 @@ def print_dry_run(args, binary, model, out, plan):
         if key in seen:
             continue
         seen.add(key)
-        argv = server_command(binary, model, display_port, item["ubatch"])
-        _, env_record = build_server_env(item["policy"], args.blocks)
-        blocks_env = env_record["set"].get("LLAMA_COURSE_PREFILL_BLOCKS")
-        blocks_text = f" LLAMA_COURSE_PREFILL_BLOCKS={blocks_env}" if blocks_env is not None else ""
+        argv = server_command(
+            binary, model, display_port, item["ubatch"],
+            args.n_batch, args.spec_type, draft,
+        )
+        _, env_record = build_server_env(
+            item["policy"], args.blocks, args.fast_greedy, args.extra_env,
+        )
+        set_text = " ".join(f"{key}={value}" for key, value in env_record["set"].items())
         print(f"  [{item['policy']} ub={item['ubatch']}] {format_command_line(argv)}")
         print(
-            f"      LLAMA_COURSE_PREFILL={env_record['set']['LLAMA_COURSE_PREFILL']} "
-            f"LLAMA_COURSE_DISABLE_FAST_GREEDY={env_record['set']['LLAMA_COURSE_DISABLE_FAST_GREEDY']}"
-            f"{blocks_text} "
+            f"      {set_text} "
             f"(PATH prefixed with {MPI_DIR}; {env_record['cleared_prefixes']} cleared)"
         )
     for policy in args.policies:
+        if args.spec_type == "draft-dflash":
+            print(f"  policy {policy}: spec-type draft-dflash -> expects no course_prefill policy= log lines")
+            continue
         expected = POLICY_LOG_ID[policy]
         blocks_note = (
             f" with LLAMA_COURSE_PREFILL_BLOCKS={args.blocks}"
@@ -1668,6 +1946,7 @@ def main(argv=None):
     args = parse_args(argv)
     binary = (args.binary if args.binary is not None else DEFAULT_BINARY).expanduser().resolve()
     model = (args.model if args.model is not None else DEFAULT_MODEL).expanduser().resolve()
+    draft = resolve_draft(args)
     out = (
         args.out.expanduser().resolve()
         if args.out is not None
@@ -1676,7 +1955,7 @@ def main(argv=None):
     plan = build_plan(args.policies, args.ubatches, args.rounds)
 
     if args.dry_run:
-        print_dry_run(args, binary, model, out, plan)
+        print_dry_run(args, binary, model, draft, out, plan)
         return 0
 
     warnings = []
@@ -1694,7 +1973,7 @@ def main(argv=None):
         print(f"warning: {warning}", file=sys.stderr, flush=True)
 
     try:
-        validate_paths(binary, model)
+        validate_paths(binary, model, draft if args.spec_type == "draft-dflash" else None)
         preflight_clean_state(args.port if args.port != 0 else None)
         check_output_dir(out)
     except (RuntimeError, OSError) as err:
@@ -1702,7 +1981,7 @@ def main(argv=None):
         return 2
 
     try:
-        manifest = build_manifest(args, binary, model, out, plan, warnings)
+        manifest = build_manifest(args, binary, model, out, plan, warnings, draft=draft)
         prepare_output_dir(out)
     except (RuntimeError, OSError) as err:
         print(f"error: {err}", file=sys.stderr)
@@ -1717,10 +1996,24 @@ def main(argv=None):
     )
     print(f"model: {model}", flush=True)
     print(f"binary: {binary}", flush=True)
+    print(
+        f"n_batch: {args.n_batch}; spec_type: {args.spec_type}; fast_greedy: {args.fast_greedy}",
+        flush=True,
+    )
+    if args.spec_type == "draft-dflash":
+        print(f"draft: {draft}", flush=True)
+    if args.extra_env:
+        print(
+            "extra-env: "
+            + " ".join(f"{entry['key']}={entry['value']}" for entry in args.extra_env),
+            flush=True,
+        )
     if args.blocks is not None:
         print(f"blocks: LLAMA_COURSE_PREFILL_BLOCKS={args.blocks} (adaptive-v3 only)", flush=True)
 
-    sweep = Sweep(out=out, args=args, binary=binary, model=model, plan=plan, manifest=manifest)
+    sweep = Sweep(
+        out=out, args=args, binary=binary, model=model, plan=plan, manifest=manifest, draft=draft
+    )
     try:
         sweep.run()
     except BaseException as err:
