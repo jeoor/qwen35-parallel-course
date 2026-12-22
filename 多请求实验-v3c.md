@@ -1,5 +1,7 @@
 # 多请求实验-v3c：FIFO 版 v3 与 3 块预算快速复测
 
+> **历史记录说明（2026-12-22 23:00 后补注）**：本文是 v3c 的历史实验记录；其中 c2 慢轮原因当时写为“未定位”，后续已定位到 `kv_unified=false` 下非统一 KV 的 stream 跨度（活跃槽位非连续；`--kv-unified` 可消除但会改变 req0 输出，未启用默认），详见 `C2慢轮定位.md`。本文数字保持历史原貌，最终口径以 `多请求实验-最终.md`、`技术报告.md` 和 `C2慢轮定位.md` 为准。
+
 2026-12-22 18:21–18:28（UTC+8）在 RTX 4060 Laptop 上运行 Qwen3.5-9B Q4_K_M，复测 FIFO 连续块版 `adaptive-v3`（`LLAMA_COURSE_PREFILL=adaptive-v3`，日志 id 4）以及 `--blocks 3`（`LLAMA_COURSE_PREFILL_BLOCKS=3`）预算的效果。修订内容（只读查源码）：待处理提示词按 **slot 自然顺序（FIFO）** 入队，预算优先连续分给第一个 pending 槽，覆盖其剩余提示词后余量再顺延到下一个；不再按 remaining 排序；`limit = blocks × ub`、默认 2 活跃槽 1 块 / 3+ 活跃槽 2 块、`n_batch=256` 封顶、`LLAMA_COURSE_PREFILL_BLOCKS` clamp 等规则不变。
 
 三条命令严格串行、均一次完成（退出码均为 0）。本任务未修改源码、旧数据或旧报告，未提交 git；新增文件均在 `build/pipeline-v3c-*` 与本文件。三条命令的 `rounds` 不同（1 为 3 轮，2、3 为 2 轮），且为先后独立运行而非交错；跨命令比较均注明此限制，并同时给出每轮原始值。
