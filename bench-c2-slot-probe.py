@@ -62,7 +62,7 @@ def wait_health(proc, port):
     raise TimeoutError("startup")
 
 
-def run_round(order, round_no, out_dir, measure):
+def run_round(order, round_no, out_dir, measure, kv_unified=False):
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         port = s.getsockname()[1]
@@ -75,6 +75,8 @@ def run_round(order, round_no, out_dir, measure):
     cmd = [str(base["BIN"]), "-m", str(base["MODEL"]), "-ngl", "99", "-np", "4", "-c", "4096",
            "-b", "256", "-ub", "64", "-fa", "on", "-t", "4", "-tb", "4", "--spec-type", "none",
            "--host", "127.0.0.1", "--port", str(port)]
+    if kv_unified:
+        cmd.append("--kv-unified")
     log_path = out_dir / f"order-{'-'.join(map(str, order))}-r{round_no}.log"
     result = {"order": order, "round": round_no, "command": cmd}
     with log_path.open("ab") as log:
@@ -123,6 +125,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", default="build/c2-slot-probe")
     parser.add_argument("--measure", type=int, default=1, choices=(1, 2, 3))
+    parser.add_argument("--kv-unified", action="store_true")
     args = parser.parse_args()
     out_dir = ROOT / args.out
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -134,7 +137,7 @@ def main():
     # A: 379-token follower first (slot1); B: 379-token follower last (slot3); C: 379 in slot2
     for round_no, order in enumerate(([1, 2, 3], [2, 3, 1], [2, 1, 3]), 1):
         print(f"round {round_no} order {order}", flush=True)
-        r = run_round(order, round_no, out_dir, args.measure)
+        r = run_round(order, round_no, out_dir, args.measure, args.kv_unified)
         all_results.append(r)
         print(json.dumps({k: r["measured"][k] for k in ("tps",)}, ensure_ascii=False),
               [(x["index"], round(x["pps"] or 0, 1)) for x in r["measured"]["rows"]],
