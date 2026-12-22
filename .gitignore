@@ -19,3 +19,5 @@ __pycache__/
 .env
 .venv/
 package/
+# Local reference projects (not part of the course deliverable)
+ref/
