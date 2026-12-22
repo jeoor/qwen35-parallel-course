@@ -1,0 +1,30 @@
+--- a/tools/server/server-context.cpp
++++ b/tools/server/server-context.cpp
+@@ -4622,7 +4622,15 @@
+                         alora_disabled_id = enabled_loras[0];
+                     }
+ 
+-                    bool do_checkpoint = params_base.n_ctx_checkpoints > 0;
++                    // One-shot text generation only. Keep decode rollback snapshots intact.
++                    // "keep" preserves all prefill boundaries, "merge" also removes checkpoint splits.
++                    static const char * policy = std::getenv("OPT9_PREFILL");
++                    const bool merge_tail = policy && std::string(policy) == "merge";
++                    const bool skip_save = policy && (merge_tail || std::string(policy) == "keep") &&
++                        !slot.task->params.cache_prompt && slot.task->type == SERVER_TASK_TYPE_COMPLETION &&
++                        !input_tokens.has_mtmd && slots.size() == 1 && slot.can_speculate() &&
++                        params_base.speculative.draft.n_max == 8 && slot.task->params.sampling.temp == 0.0f;
++                    bool do_checkpoint = params_base.n_ctx_checkpoints > 0 && !(skip_save && merge_tail);
+ 
+                     // make checkpoints only for completion tasks
+                     do_checkpoint = do_checkpoint && slot.task->type == SERVER_TASK_TYPE_COMPLETION;
+@@ -4821,7 +4829,9 @@
+                     // note: we create the checkpoint before calling llama_decode(), so the current batch is not
+                     //       yet processed and therefore it is not part of the checkpoint.
+                     if (do_checkpoint) {
+-                        create_checkpoint(slot, n_tokens_cur, pos_min, pos_max);
++                        if (!skip_save) {
++                            create_checkpoint(slot, n_tokens_cur, pos_min, pos_max);
++                        }
+                     }
+                 }
+ 

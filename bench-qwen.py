@@ -5,15 +5,16 @@ import os
 from pathlib import Path
 import socket
 import subprocess
+import sys
 import time
 import urllib.error
 import urllib.request
 
 ROOT = Path(__file__).resolve().parent
 BIN = ROOT / "build-base/bin/Release/llama-server.exe"
-MODEL = Path(json.loads((ROOT / "smoke-9931.json").read_text(encoding="utf-8-sig"))["model"])
-DRAFT = Path(r"D:\AI\Models\Qwen3.5-9B-DFlash\qwen3.5-9b-dflash-Q4_K_M.gguf")
-MPI = Path(r"C:\Program Files (x86)\Intel\oneAPI\mpi\latest\bin\mpiexec.exe")
+MODEL = Path(os.environ.get("QWEN_COURSE_MODEL") or json.loads((ROOT / "smoke-9931.json").read_text(encoding="utf-8-sig"))["model"])
+DRAFT = Path(os.environ.get("QWEN_COURSE_DRAFT") or r"D:\AI\Models\Qwen3.5-9B-DFlash\qwen3.5-9b-dflash-Q4_K_M.gguf")
+MPI = Path(os.environ.get("QWEN_COURSE_MPI_BIN") or r"C:\Program Files (x86)\Intel\oneAPI\mpi\latest\bin") / "mpiexec.exe"
 HTTP = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 ROWS = "\n".join(f"Record {i:02d} | valve={i % 7} | shelf={i:02d} | status=verified" for i in range(1, 41))
 CODE = "\n".join(f'    total += values.get("field_{i:02d}", {i})' for i in range(1, 28))
@@ -135,6 +136,7 @@ def main():
     parser.add_argument("--backend-sampling", action="store_true")
     parser.add_argument("--ranks", type=int, default=3)
     parser.add_argument("--threads", type=int, default=4)
+    parser.add_argument("--context", type=int, default=2048)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--exe", type=Path, default=BIN)
     parser.add_argument("--profile", type=Path, help="Optional path to nsys.exe for separate kernel measurements")
@@ -152,13 +154,16 @@ def main():
         modes = args.modes[rep % len(args.modes):] + args.modes[:rep % len(args.modes)]
         for variant in modes:
             mode, _, experiment = variant.partition("@")
+            shard_filter = experiment.endswith("-shard-filter")
+            experiment = experiment.removesuffix("-shard-filter")
             port = port_number()
-            cmd = [str(args.exe.resolve()), "-m", str(MODEL), "-ngl", "99", "-np", "1", "-c", "2048",
+            cmd = [str(args.exe.resolve()), "-m", str(MODEL), "-ngl", "99", "-np", "1", "-c", str(args.context),
                    "-b", "256", "-ub", "64", "-fa", "on", "-t", str(args.threads), "-tb",
                    str(args.threads), "--host", "127.0.0.1", "--port", str(port)] + options(mode, args.width, args.draft_p_min, args.backend_sampling)
             env = os.environ.copy()
             env["PATH"] = str(MPI.parent) + os.pathsep + env["PATH"]
             env.pop("LLAMA_COURSE_SEARCH", None)
+            env.pop("LLAMA_COURSE_SEARCH_FILTER", None)
             env.pop("GGML_CUDA_Q4K_REUSE", None)
             env.pop("LLAMA_COURSE_ALWAYS_CLONE_SAMPLER", None)
             env.pop("LLAMA_COURSE_DISABLE_FAST_GREEDY", None)
@@ -195,7 +200,11 @@ def main():
             if mode in ("mpi", "hybrid", "overlap", "all-serial", "mpi-dflash", "mpi-dflash-fixed", "mpi-dflash-nobackoff", "mpi-dflash-backoff", "mpi-dflash-a48", "mpi-dflash-a48x2", "mpi-dflash-a48w4"):
                 env["I_MPI_PIN"] = "0"
                 env["LLAMA_COURSE_SEARCH"] = "overlap" if mode.startswith("mpi-dflash") else mode
+                if shard_filter:
+                    env["LLAMA_COURSE_SEARCH_FILTER"] = "1"
                 cmd = [str(MPI), "-localonly", "-n", str(args.ranks)] + cmd
+            elif shard_filter:
+                raise ValueError("Shard filtering requires an MPI search mode")
             elif mode in ("serial", "index", "omp"):
                 env["LLAMA_COURSE_SEARCH"] = mode
             if args.profile:
@@ -246,8 +255,13 @@ def main():
                                     "if ($proxies) { Get-Process -Id $proxies -ErrorAction SilentlyContinue | "
                                     "Where-Object ProcessName -eq hydra_pmi_proxy | Stop-Process -ErrorAction SilentlyContinue }"
                                 )
-                                subprocess.run(["powershell.exe", "-NoProfile", "-Command", ps],
-                                               check=True, capture_output=True, timeout=12)
+                                # Hydra frequently exits while its ranks are being stopped.
+                                # A vanished proxy must not abort the remaining benchmark rounds.
+                                cleanup = subprocess.run(["powershell.exe", "-NoProfile", "-Command", ps],
+                                                         check=False, capture_output=True, timeout=12)
+                                if cleanup.returncode:
+                                    error = cleanup.stderr.decode(errors="replace").strip()
+                                    print(f"MPI cleanup returned {cleanup.returncode}: {error}", file=sys.stderr)
                                 if proc.poll() is None:
                                     subprocess.run(["taskkill.exe", "/PID", str(proc.pid), "/T", "/F"],
                                                    check=False, capture_output=True)

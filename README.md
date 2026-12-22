@@ -1,8 +1,34 @@
 # 单卡 LLM 推理解码优化
 
+### 多请求扩展实验
+
+从上游重建扩展版时，直接应用 [final-llama.patch](./final-llama.patch) 即可；它已包含最新多请求调度扩展。`pipeline-llama.patch` 是早期 v2 增量记录，已并入主线补丁，不再需要单独应用。已有本工作区修改时无需再应用。扩展策略任选其一启动，切换前先停止上一个服务。
+
+```powershell
+.\qwen-fast.cmd -Pipeline native
+.\qwen-fast.cmd -Pipeline fixed
+.\qwen-fast.cmd -Pipeline adaptive
+.\qwen-fast.cmd -Pipeline adaptive-v2 -Ubatch 64
+.\qwen-fast.cmd -Pipeline adaptive -Ubatch 256
+```
+
+扩展模式使用普通 CUDA、4 槽、总上下文 4096、逻辑批次 256；`-Ubatch` 可选 64、128、256（多请求模式默认 256，单请求默认 64）。`adaptive` 映射到 FIFO 连续块的 `adaptive-v3`，`adaptive-v2` 保留原自适应策略；`-Blocks 1..4` 可覆盖 v3 的块预算（对应环境变量 `LLAMA_COURSE_PREFILL_BLOCKS`）。扩展模式关闭投机解码和 MPI 搜索。省略 `-Pipeline` 保留原单槽启动方式。
+
+实测资源档（单卡 RTX 4060 Laptop，4 并发，三轮交错最终复测；详见 [最终复测](./多请求实验-最终.md)）：
+
+| 用途 | 启动命令 | 4 并发 Decode 吞吐 | 首请求最大间隔 | 最慢 TTFT | c4 逐 Token 一致 |
+|---|---|---:|---:|---:|---:|
+| 高吞吐（默认） | `-Pipeline adaptive`（即 `-Ubatch 256`） | 52.370 tk/s | 188.880 ms | 1.254 s | 12/12 |
+| 低停顿 | `-Pipeline adaptive-v2 -Ubatch 64` | 46.355 tk/s | 149.173 ms | 1.739 s | 12/12 |
+| 原生对照 | `-Pipeline native -Ubatch 64` | 48.363 tk/s | 239.857 ms | 1.536 s | 12/12（基准） |
+
+高吞吐档把整个逻辑批次对齐到一个 256-row 微批，`c=4` 相对同档 native（51.622 tk/s、207.043 ms、1.294 s）吞吐 +1.45%、首请求最大间隔 −8.8%、最慢 TTFT −3.1%，三轮 12/12 逐 Token 一致；这是小幅真实改善，不是吞吐突破。低停顿档使用 64-row 微批并保留更小的输出间隔。完整的 Token、流事件时间和服务日志保存在 `build/pipeline-*`。独立运行 `python bench-pipeline.py` 仍使用旧的 64 微批接口；资源扫描使用 [bench-pipeline-sweep.py](./bench-pipeline-sweep.py)。见[多请求实验](./多请求实验.md)。
+
 《并行计算》课程项目。当前主实验使用 Qwen3.5-9B Q4_K_M，研究单请求中的 MPI 分片、OpenMP 搜索、CPU/GPU 协同与 CUDA 验证。Granite 3.1 3B A800M Q4_K_M 的专家路由融合保留为独立实验。
 
-[优化方案](./优化方案.md) · [源码说明](./代码改造说明.md) · [实验卡](./实验卡.md) · [交付进度](./TASKS.md)
+[优化方案](./优化方案.md) · [技术报告](./技术报告.md) · [源码说明](./代码改造说明.md) · [实验卡](./实验卡.md) · [最终审查](./最终审查.md) · [最终验收](./最终验收.md) · [交付进度](./TASKS.md)
+
+从干净上游 `d525f61eb8e29a431dcc4581c58bab40225d1fcb` 复现时，先用 `git -C llama.cpp apply --check ../final-llama.patch` 检查 [源码补丁](./final-llama.patch)，再应用补丁并按下文构建。VS 2026 是本机环境，队友用 VS 2022 和 CUDA 13.4 独立复测过审查前版本。 [独立评审](./队友审查/qwen-parallel-review.md)
 
 ## 本地启动
 
@@ -20,11 +46,14 @@
 .\qwen-fast.ps1 -Port 9999    # 换端口
 .\qwen-fast.ps1 -Context 32768 # 调整每槽上下文，默认 32768
 .\qwen-fast.ps1 -Plain        # 不加载草稿模型，仅普通 CUDA 推理
+.\qwen-fast.ps1 -GpuOnly      # 固定 K=8 DFlash 和 CUDA 优化，适合普通问答对照
 ~~~
+
+在其他电脑上可先设置 `QWEN_COURSE_MODEL`、`QWEN_COURSE_DRAFT` 和 `QWEN_COURSE_MPI_BIN`，分别指向主模型文件、草稿模型文件和 Intel MPI 的 `bin` 目录。启动脚本与 `bench-qwen.py` 共用这些覆盖项。
 
 Qwen3.5-9B 和 DFlash 的 GGUF 元数据都标称最大 262144 Token，但 8 GB 显存无法同时容纳 9B 主模型、DFlash 草稿模型和大上下文的 KV 缓存。实测带 DFlash 时 262144 会在加载阶段显存不足，因此默认使用 32768。脚本允许 `-Context` 设置到 262144，适合更大显存的机器或实验使用；显存不足时请减小该值。
 
-默认 GPU 路径还启用了 Q4_K 和 Q5_K 小批量内核的 16 行分块与每 SM 3 块驻留优化，以及 Q4_K gate/up + SwiGLU 小批量融合内核，用于缩短普通生成的验证耗时。这些优化不改变固定 K=8 下的输出 Token，`-Plain` 对照路径保持原样。
+默认 GPU 路径使用 Q4_K 和 Q5_K 小批量内核的 16 行分块与每 SM 3 块驻留优化。RTX 4060 对应的 Ada 路径在符合精度和权重布局条件时还启用 Q4_K gate/up + SwiGLU 小批量融合。课程性能分别记录同构建关闭投机、固定 DFlash、自研 CUDA、再加 MPI/OpenMP 的增量。逐 Token 一致性和负收益按实测题集列出。 [主实验](./TASKS.md#课程主线四组复测)
 
 网页聊天的请求如果只返回空内容或消耗在思考部分，可在请求中加 `"chat_template_kwargs": {"enable_thinking": false}`。命令行测试示例：
 
@@ -140,6 +169,14 @@ python -B summarize-qwen.py build/qwen-repro
 | mpi-dflash / mpi-dflash-fixed | 混合搜索优先，DFlash 补充候选，分别使用自适应宽度与固定宽度 |
 
 源码见 [搜索与 MPI 调度](./llama.cpp/tools/server/course-search.cpp)、[服务端验证](./llama.cpp/tools/server/server-context.cpp) 与 [CUDA 复用内核](./llama.cpp/ggml/src/ggml-cuda/mmvq.cu)。串行及并行短测数据见 [干净复测](./build/qwen-course-clean/summary.csv)，更宽候选见 [K=8](./build/qwen-course-k8/summary.csv) 和 [K=12](./build/qwen-course-k12/summary.csv)。
+
+最终审查新增的两个 CTest 项目可按以下命令复现。测试配置沿用当前 CUDA/MPI 构建。
+
+~~~powershell
+cmake -S llama.cpp -B build-base -DLLAMA_BUILD_TESTS=ON
+cmake --build build-base --config Release --target test-spec-adaptive test-course-greedy-tie
+ctest --test-dir build-base -C Release -R 'test-(spec-adaptive|course-greedy-tie)' --output-on-failure
+~~~
 
 K=4 的短测中，CPU/GPU 重叠将复制题累计收尾和合并等待从 1.56 ms 降到 0.64 ms，Decode 由 122.13 变为 122.29 tk/s。两组 Token 与停止原因一致。整段吞吐需要结合重复测量解读。复制题的普通模型输出本身在部分字段有错误，逐 Token 一致只说明优化复现了基线行为。所有质量判断以输出文本与任务要求为准。
 

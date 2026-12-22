@@ -1,0 +1,81 @@
+diff --git a/tools/server/server-context.cpp b/tools/server/server-context.cpp
+index c317bb243..88bd4acb8 100644
+--- a/tools/server/server-context.cpp
++++ b/tools/server/server-context.cpp
+@@ -4215,10 +4215,47 @@ private:
+ 
+         // next, batch any pending prompts without exceeding n_batch
+         if (params_base.cont_batching || batch.size() == 0) {
++            // Course experiment: keep native decode rows, share the remaining
++            // prefill budget between independent, splittable text requests.
++            static const int policy = [] {
++                const char * v = std::getenv("LLAMA_COURSE_PREFILL");
++                return !v ? 0 : std::string(v) == "adaptive" ? 3 : std::string(v) == "adaptive-v1" ? 2 :
++                       std::string(v) == "fixed" ? 1 : 0;
++            }();
++            const int32_t decode_rows = batch.size();
++            int32_t pending = 0;
++            if (policy && !spec && slots.size() > 1 && params_base.cont_batching && !use_mixed_batch()) {
++                for (const auto & s : slots) {
++                    if (s.state != SLOT_STATE_STARTED && s.state != SLOT_STATE_PROCESSING_PROMPT) {
++                        continue;
++                    }
++                    if (!s.task || s.task->type != SERVER_TASK_TYPE_COMPLETION || s.task->is_child() ||
++                            s.task->tokens.has_mtmd || !s.can_split() || s.task->n_tokens_shared > 0) {
++                        pending = 0;
++                        break;
++                    }
++                    ++pending;
++                }
++            }
++            const bool share = pending > 0 && pending + decode_rows > 1;
++            int32_t limit = n_batch;
++            if (share && policy == 1) {
++                limit = std::min(n_batch, decode_rows + n_ubatch);
++            } else if (share && policy == 3 && decode_rows > 0) {
++                // Keep prompt rows contiguous. Allow a second full microbatch
++                // under backlog instead of dividing a single one across slots.
++                const int32_t blocks = pending + decode_rows >= 3 ? 2 : 1;
++                limit = std::min(n_batch, decode_rows + blocks * n_ubatch);
++            } else if (share && decode_rows > 0) {
++                // Fit mixed work in one microbatch. Under decode pressure
++                // shorten prefill further, keeping at least one row per prompt if possible.
++                const int32_t quota = std::max(pending, (n_ubatch - decode_rows) / decode_rows);
++                limit = std::min(n_batch, decode_rows + quota);
++            }
+             bool add_ok = true; // false means the batch is full, skip remaining slots
+ 
+             iterate(slots, [&](server_slot & slot) {
+-                if (!add_ok || batch.size() >= n_batch) {
++                if (!add_ok || batch.size() >= limit) {
+                     return; // batch is full, skip remaining slots
+                 }
+ 
+@@ -4678,7 +4715,15 @@ private:
+                     const int32_t n_decision_first = slot.task->type == SERVER_TASK_TYPE_DECISION ? slot.task->decision.pos_first() : -1;
+ 
+                     // add prompt tokens for processing in the current batch
+-                    while (slot.prompt.n_tokens() < slot.task->n_tokens() && batch.size() < n_batch) {
++                    int32_t slot_limit = n_batch;
++                    if (share && policy == 3 && decode_rows > 0) {
++                        slot_limit = limit;
++                    } else if (share && pending > 0) {
++                        const int32_t used = batch.size();
++                        slot_limit = used + (limit - used + pending - 1) / pending;
++                        --pending;
++                    }
++                    while (slot.prompt.n_tokens() < slot.task->n_tokens() && batch.size() < slot_limit) {
+                         // get next token to process
+                         llama_token cur_tok = input_tokens[slot.prompt.n_tokens()];
+                         if (cur_tok == LLAMA_TOKEN_NULL) {
+@@ -4812,6 +4857,10 @@ private:
+                     slot_batched = &slot;
+                 }
+             });
++            if (share && batch.size() > decode_rows) {
++                SRV_INF("course_prefill policy=%d decode=%d prefill=%d limit=%d\n",
++                        policy, decode_rows, int(batch.size()) - decode_rows, limit);
++            }
+         }
+     }
+ 

@@ -1,0 +1,3676 @@
+diff --git a/common/arg.cpp b/common/arg.cpp
+index 84c413878..769f90bcc 100644
+--- a/common/arg.cpp
++++ b/common/arg.cpp
+@@ -4382,6 +4382,123 @@ common_params_context common_params_parser_init(common_params & params, llama_ex
+             params.speculative.types.insert(params.speculative.types.end(), types.begin(), types.end());
+         }
+     ).set_spec().set_examples({LLAMA_EXAMPLE_SPECULATIVE, LLAMA_EXAMPLE_SERVER, LLAMA_EXAMPLE_CLI}).set_env("LLAMA_ARG_SPEC_TYPE"));
++    add_opt(common_arg(
++        {"--spec-adaptive"},
++        {"--no-spec-adaptive"},
++        string_format("adapt the speculative draft/verification length from the measured commit rate (default: %s)",
++            params.speculative.adaptive.enabled ? "enabled" : "disabled"),
++        [](common_params & params, bool value) {
++            params.speculative.adaptive.enabled = value;
++        }
++    ).set_spec().set_examples({LLAMA_EXAMPLE_SPECULATIVE, LLAMA_EXAMPLE_SERVER}).set_env("LLAMA_ARG_SPEC_ADAPTIVE"));
++    add_opt(common_arg(
++        {"--spec-adaptive-k-min"}, "N",
++        string_format("smallest adaptive speculative length (default: %d)", params.speculative.adaptive.k_min),
++        [](common_params & params, int value) {
++            if (value < 1 || value > 1024) {
++                throw std::invalid_argument("adaptive k-min must be between 1 and 1024 inclusive");
++            }
++            params.speculative.adaptive.k_min = value;
++        }
++    ).set_spec().set_examples({LLAMA_EXAMPLE_SPECULATIVE, LLAMA_EXAMPLE_SERVER}));
++    add_opt(common_arg(
++        {"--spec-adaptive-k-max"}, "N",
++        string_format("largest adaptive speculative length (default: %d)", params.speculative.adaptive.k_max),
++        [](common_params & params, int value) {
++            if (value < 1 || value > 1024) {
++                throw std::invalid_argument("adaptive k-max must be between 1 and 1024 inclusive");
++            }
++            params.speculative.adaptive.k_max = value;
++        }
++    ).set_spec().set_examples({LLAMA_EXAMPLE_SPECULATIVE, LLAMA_EXAMPLE_SERVER}));
++    add_opt(common_arg(
++        {"--spec-adaptive-k-step"}, "N",
++        string_format("step between adaptive speculative lengths (default: %d)", params.speculative.adaptive.k_step),
++        [](common_params & params, int value) {
++            if (value < 1 || value > 1024) {
++                throw std::invalid_argument("adaptive k-step must be between 1 and 1024 inclusive");
++            }
++            params.speculative.adaptive.k_step = value;
++        }
++    ).set_spec().set_examples({LLAMA_EXAMPLE_SPECULATIVE, LLAMA_EXAMPLE_SERVER}));
++    add_opt(common_arg(
++        {"--spec-adaptive-initial"}, "N",
++        string_format("first adaptive speculative length (default: %d)", params.speculative.adaptive.initial),
++        [](common_params & params, int value) {
++            if (value < 1 || value > 1024) {
++                throw std::invalid_argument("adaptive initial must be between 1 and 1024 inclusive");
++            }
++            params.speculative.adaptive.initial = value;
++        }
++    ).set_spec().set_examples({LLAMA_EXAMPLE_SPECULATIVE, LLAMA_EXAMPLE_SERVER}));
++    add_opt(common_arg(
++        {"--spec-adaptive-explore"}, "N",
++        string_format("initial samples per adaptive level, zero disables exploration (default: %d)",
++            params.speculative.adaptive.explore),
++        [](common_params & params, int value) {
++            if (value < 0 || value > 1000) {
++                throw std::invalid_argument("adaptive explore must be between 0 and 1000 inclusive");
++            }
++            params.speculative.adaptive.explore = value;
++        }
++    ).set_spec().set_examples({LLAMA_EXAMPLE_SPECULATIVE, LLAMA_EXAMPLE_SERVER}));
++    add_opt(common_arg(
++        {"--spec-adaptive-reexplore"}, "N",
++        string_format("valid rounds between re-exploration, zero disables periodic probes (default: %d)",
++            params.speculative.adaptive.reexplore),
++        [](common_params & params, int value) {
++            if (value < 0 || value > 100000) {
++                throw std::invalid_argument("adaptive reexplore must be between 0 and 100000 inclusive");
++            }
++            params.speculative.adaptive.reexplore = value;
++        }
++    ).set_spec().set_examples({LLAMA_EXAMPLE_SPECULATIVE, LLAMA_EXAMPLE_SERVER}));
++    add_opt(common_arg(
++        {"--spec-adaptive-warmup"}, "N",
++        string_format("initial adaptive rounds at the starting level before collecting samples (default: %d)",
++            params.speculative.adaptive.warmup),
++        [](common_params & params, int value) {
++            if (value < 0 || value > 10000) {
++                throw std::invalid_argument("adaptive warmup must be between 0 and 10000 inclusive");
++            }
++            params.speculative.adaptive.warmup = value;
++        }
++    ).set_spec().set_examples({LLAMA_EXAMPLE_SPECULATIVE, LLAMA_EXAMPLE_SERVER}));
++    add_opt(common_arg(
++        {"--spec-adaptive-window"}, "N",
++        string_format("number of recent valid rounds kept per adaptive level (default: %d)", params.speculative.adaptive.window),
++        [](common_params & params, int value) {
++            if (value < 1 || value > 1000) {
++                throw std::invalid_argument("adaptive window must be between 1 and 1000 inclusive");
++            }
++            params.speculative.adaptive.window = value;
++        }
++    ).set_spec().set_examples({LLAMA_EXAMPLE_SPECULATIVE, LLAMA_EXAMPLE_SERVER}));
++    add_opt(common_arg(
++        {"--spec-adaptive-accept-only"},
++        {"--no-spec-adaptive-accept-only"},
++        string_format("adaptive control from the accepted fraction instead of the commit rate (default: %s)",
++            params.speculative.adaptive.accept_only ? "enabled" : "disabled"),
++        [](common_params & params, bool value) {
++            params.speculative.adaptive.accept_only = value;
++        }
++    ).set_spec().set_examples({LLAMA_EXAMPLE_SPECULATIVE, LLAMA_EXAMPLE_SERVER}));
++    add_opt(common_arg(
++        {"--spec-adaptive-backoff"},
++        {"--no-spec-adaptive-backoff"},
++        string_format("with --spec-adaptive, pause drafting after repeated full rejections (default: %s)",
++            params.speculative.adaptive.backoff ? "enabled" : "disabled"),
++        [](common_params & params, bool value) {
++            params.speculative.adaptive.backoff = value;
++        }
++    ).set_spec().set_examples({LLAMA_EXAMPLE_SERVER}));
++    add_opt(common_arg(
++        {"--spec-log"}, "FNAME",
++        "write one CSV line per speculative round to FNAME (default: disabled)",
++        [](common_params & params, const std::string & value) {
++            params.speculative.log_path = value;
++        }
++    ).set_spec().set_examples({LLAMA_EXAMPLE_SPECULATIVE, LLAMA_EXAMPLE_SERVER}));
+     add_opt(common_arg(
+         {"--spec-ngram-mod-n-min"}, "N",
+         string_format("minimum number of ngram tokens to use for ngram-based speculative decoding (default: %d)", params.speculative.ngram_mod.n_min),
+diff --git a/common/common.h b/common/common.h
+index 84b507d8d..a32027b69 100644
+--- a/common/common.h
++++ b/common/common.h
+@@ -7,6 +7,7 @@
+ #include "ggml-opt.h"
+ #include "ggml.h"
+ #include "llama.h"
++#include "spec-adaptive.h"
+ 
+ #include <array>
+ #include <list>
+@@ -412,6 +413,9 @@ struct common_params_speculative {
+ 
+     common_params_speculative_ngram_cache ngram_cache;
+ 
++    common_spec_adaptive_config adaptive;
++    std::string log_path;
++
+     bool has_dft() const {
+         return !draft.mparams.empty();
+     }
+diff --git a/common/sampling.cpp b/common/sampling.cpp
+index 078bfd984..013d933f8 100644
+--- a/common/sampling.cpp
++++ b/common/sampling.cpp
+@@ -12,6 +12,7 @@
+ #include <climits>
+ #include <cmath>
+ #include <cstring>
++#include <cstdlib>
+ #include <random>
+ #include <unordered_map>
+ #include <vector>
+@@ -125,6 +126,11 @@ struct common_sampler {
+     // for rejection sampling; independent of the draft, or the target distribution is not preserved
+     std::mt19937 rng;
+ 
++    // Fast path for target verification: the sampler chain is provably greedy,
++    // so an argmax over the raw logits is equivalent to building and sorting the
++    // full candidate array for every output position.
++    bool fast_greedy = false;
++
+     void reset() {
+         prev.clear();
+ 
+@@ -335,6 +341,7 @@ struct common_sampler * common_sampler_init(
+     }
+ 
+     // logit bias: user biases + model suppress tokens (-INFINITY)
++    bool has_logit_bias = !params.logit_bias.empty();
+     {
+         std::vector<llama_logit_bias> merged = params.logit_bias;
+ 
+@@ -345,6 +352,7 @@ struct common_sampler * common_sampler_init(
+         }
+ 
+         if (!merged.empty()) {
++            has_logit_bias = true;
+             samplers.push_back(llama_sampler_init_logit_bias(llama_vocab_n_tokens(vocab), merged.size(), merged.data()));
+         }
+     }
+@@ -427,6 +435,42 @@ struct common_sampler * common_sampler_init(
+         llama_sampler_chain_add(chain, smpl);
+     }
+ 
++    // Only the default order guarantees that top-k(1) runs before the
++    // probability filters. Custom sampler chains keep their declared semantics.
++    static const auto default_sampler_order = common_params_sampling{}.samplers;
++    static const bool disable_fast_greedy = std::getenv("LLAMA_COURSE_DISABLE_FAST_GREEDY") != nullptr;
++    const bool fast_greedy =
++        !disable_fast_greedy &&
++        !grmr &&
++        !rbudget &&
++        !params.backend_sampling &&
++        params.mirostat == 0 &&
++        params.n_probs == 0 &&
++        params.temp == 0.0f &&
++        params.dynatemp_range == 0.0f &&
++        params.top_k == 1 &&
++        params.penalty_repeat == 1.0f &&
++        params.penalty_freq == 0.0f &&
++        params.penalty_present == 0.0f &&
++        params.dry_multiplier == 0.0f &&
++        params.top_n_sigma < 0.0f &&
++        params.typ_p >= 1.0f &&
++        params.xtc_probability == 0.0f &&
++        !has_logit_bias &&
++        params.samplers == default_sampler_order;
++    if (std::getenv("LLAMA_COURSE_PROFILE") != nullptr) {
++        LOG_INF("%s: course_profile fast_greedy=%d has_bias=%d top_k=%d temp=%.3f backend_sampling=%d\n",
++                __func__, (int) fast_greedy, (int) has_logit_bias, params.top_k, params.temp, (int) params.backend_sampling);
++    }
++
++    static const bool batch_greedy = std::getenv("LLAMA_COURSE_BATCH_GREEDY") != nullptr;
++    if (batch_greedy && fast_greedy) {
++        llama_sampler_free(chain);
++        chain = llama_sampler_chain_init(lparams);
++        llama_sampler_chain_add(chain, llama_sampler_init_greedy());
++        params.backend_sampling = true;
++    }
++
+     if (grmr && params.backend_sampling) {
+         LOG_WRN("%s: backend sampling is not compatible with grammar, disabling\n", __func__);
+ 
+@@ -449,6 +493,7 @@ struct common_sampler * common_sampler_init(
+         /* .cur_p   = */ {},
+         // mix it, the chain and the draft are seeded from this one too
+         /* .rng     = */ std::mt19937(llama_sampler_get_seed(chain) ^ 0x9e3779b9u),
++        /* .fast_greedy = */ fast_greedy,
+     };
+ 
+     return result;
+@@ -533,6 +578,7 @@ struct common_sampler * common_sampler_clone(common_sampler * gsmpl) {
+         /* .cur     = */ gsmpl->cur,
+         /* .cur_p   = */ gsmpl->cur_p,
+         /* .rng     = */ gsmpl->rng,
++        /* .fast_greedy = */ gsmpl->fast_greedy,
+     };
+ }
+ 
+@@ -554,6 +600,7 @@ void common_sampler_copy(const common_sampler * src, common_sampler * dst) {
+     dst->cur_p      = src->cur_p;
+     dst->cur_p.data = src->cur_p.data ? dst->cur.data() : nullptr; // re-point to dst's buffer
+     dst->rng        = src->rng;
++    dst->fast_greedy = src->fast_greedy;
+     dst->t_total_us = src->t_total_us;
+ }
+ 
+@@ -624,6 +671,15 @@ llama_token common_sampler_sample(struct common_sampler * gsmpl, struct llama_co
+     auto & chain = gsmpl->chain;
+     auto & cur_p = gsmpl->cur_p; // initialized by set_logits
+ 
++    if (gsmpl->fast_greedy && gsmpl->params.backend_sampling) {
++        id = llama_get_sampled_token_ith(ctx, idx);
++        if (id != LLAMA_TOKEN_NULL) {
++            gsmpl->cur.assign(1, llama_token_data{id, 0.0f, 1.0f});
++            cur_p = {gsmpl->cur.data(), 1, 0, true};
++            return id;
++        }
++    }
++
+     gsmpl->set_logits(ctx, idx);
+ 
+     // Check if a backend sampler has already sampled a token in which case we
+@@ -703,9 +759,37 @@ std::vector<llama_token> common_sampler_sample_and_accept_n(struct common_sample
+ 
+     const llama_vocab * vocab = llama_model_get_vocab(llama_get_model(ctx));
+ 
++    const bool fast_greedy = gsmpl->fast_greedy;
++    const int n_vocab_fast = fast_greedy ? llama_vocab_n_tokens(vocab) : 0;
++    if (fast_greedy) {
++        llama_synchronize(ctx);
++    }
++    auto sample_token = [&](int idx) -> llama_token {
++        if (!fast_greedy) {
++            return common_sampler_sample(gsmpl, ctx, idx, grammar_first);
++        }
++        if (gsmpl->params.backend_sampling) {
++            const auto sampled = llama_get_sampled_token_ith(ctx, idx);
++            if (sampled != LLAMA_TOKEN_NULL) {
++                return sampled;
++            }
++        }
++        const float * logits = llama_get_logits_ith(ctx, idx);
++        GGML_ASSERT(logits != nullptr);
++        int best_id = 0;
++        float best_logit = logits[0];
++        for (int t = 1; t < n_vocab_fast; ++t) {
++            if (logits[t] > best_logit) {
++                best_logit = logits[t];
++                best_id = t;
++            }
++        }
++        return (llama_token) best_id;
++    };
++
+     size_t i = 0;
+     for (; i < draft.size(); i++) {
+-        const llama_token id = common_sampler_sample(gsmpl, ctx, idxs[i], grammar_first);
++        const llama_token id = sample_token(idxs[i]);
+ 
+         common_sampler_accept(gsmpl, id, true);
+ 
+@@ -719,7 +803,7 @@ std::vector<llama_token> common_sampler_sample_and_accept_n(struct common_sample
+     }
+ 
+     if (i == draft.size()) {
+-        const llama_token id = common_sampler_sample(gsmpl, ctx, idxs[i], grammar_first);
++        const llama_token id = sample_token(idxs[i]);
+ 
+         common_sampler_accept(gsmpl, id, true);
+ 
+diff --git a/common/spec-adaptive.h b/common/spec-adaptive.h
+new file mode 100644
+index 000000000..f349ed8cb
+--- /dev/null
++++ b/common/spec-adaptive.h
+@@ -0,0 +1,527 @@
++#pragma once
++
++// Adaptive speculative verification width controller.
++//
++// A request starts with a small set of candidate draft lengths K and then
++// schedules the verification width from the observed committed-token rate:
++//
++//     score(K) = 1000 * sum(B) / sum(T_ms)
++//
++// where B is the number of tokens actually committed in a completed round and
++// T_ms is the wall-clock time from the beginning of the draft to the end of the
++// commit. Every candidate level is explored a fixed number of times before the
++// controller commits to a champion. Switching to a challenger requires it to
++// lead the champion by a configurable margin for a configurable number of
++// consecutive valid rounds. Every `reexplore` valid rounds the least recently
++// used level is measured once.
++//
++// The controller is intentionally independent from llama.cpp so that it can be
++// unit tested with synthetic trajectories.
++
++#include <algorithm>
++#include <cmath>
++#include <cstdint>
++#include <cstdlib>
++#include <deque>
++#include <limits>
++#include <vector>
++
++struct common_spec_adaptive_config {
++    bool enabled = false;
++    bool backoff = false; // temporarily return to plain decoding after repeated rejections
++
++    int32_t k_min = 2;  // smallest draft length to consider
++    int32_t k_max = 12; // largest draft length to consider
++    int32_t k_step = 2; // step between draft lengths
++
++    int32_t window = 4;   // number of recent valid samples kept per level
++    int32_t initial = 8;  // first draft length (clamped to the available levels)
++    int32_t explore = 0;  // optional initial samples per level; zero starts in the adaptive policy
++    int32_t reexplore = 0; // optional interval for re-measuring the least recently used level
++    int32_t warmup = 0;   // initial rounds at the starting level before collecting samples
++
++    int32_t switch_streak = 2; // consecutive rounds a challenger must lead
++    double switch_margin = 0.05; // relative margin (5%)
++
++    // Weak comparison mode: only look at the accepted fraction instead of the
++    // measured commit rate. Kept as a separate control group.
++    bool accept_only = false;
++    double accept_high = 0.75;
++    double accept_low = 0.25;
++};
++
++class common_spec_adaptive {
++public:
++    struct choice {
++        int32_t k = -1; // draft length to use for this round
++        bool explore = false;
++        bool forced = false;
++        bool constrained = false; // the chosen level is outside the configured range because of the cap
++        bool learn = false;       // whether a completed observation should be used for learning
++    };
++
++    common_spec_adaptive() = default;
++    explicit common_spec_adaptive(const common_spec_adaptive_config & cfg) {
++        reset(cfg);
++    }
++
++    const common_spec_adaptive_config & config() const {
++        return cfg;
++    }
++
++    int32_t champion() const {
++        return champ;
++    }
++
++    void reset() {
++        reset(cfg);
++    }
++
++    void reset(const common_spec_adaptive_config & new_cfg) {
++        cfg = new_cfg;
++
++        if (cfg.k_min < 1) {
++            cfg.k_min = 1;
++        }
++        if (cfg.k_max < cfg.k_min) {
++            cfg.k_max = cfg.k_min;
++        }
++        if (cfg.k_step < 1) {
++            cfg.k_step = 1;
++        }
++        if (cfg.window < 1) {
++            cfg.window = 1;
++        }
++        if (cfg.explore < 0) {
++            cfg.explore = 0;
++        }
++        if (cfg.reexplore < 0) {
++            cfg.reexplore = 0;
++        }
++        if (cfg.warmup < 0) {
++            cfg.warmup = 0;
++        }
++        if (cfg.switch_streak < 1) {
++            cfg.switch_streak = 1;
++        }
++        if (!(cfg.switch_margin >= 0.0)) {
++            cfg.switch_margin = 0.0;
++        }
++
++        levels.clear();
++        for (int32_t k = cfg.k_min; k <= cfg.k_max; k += cfg.k_step) {
++            levels.emplace_back();
++            levels.back().k = k;
++            if (cfg.k_max - k < cfg.k_step) {
++                break;
++            }
++        }
++        if (levels.empty() || levels.back().k != cfg.k_max) {
++            if (levels.empty() || levels.back().k < cfg.k_max) {
++                levels.emplace_back();
++                levels.back().k = cfg.k_max;
++            }
++        }
++
++        champ = levels.front().k;
++        {
++            int64_t best_diff = std::numeric_limits<int64_t>::max();
++            for (const auto & l : levels) {
++                const int64_t diff = std::llabs((int64_t) l.k - (int64_t) cfg.initial);
++                if (diff < best_diff) {
++                    best_diff = diff;
++                    champ = l.k;
++                }
++            }
++        }
++
++        explore_queue.clear();
++        for (int32_t i = 0; i < cfg.explore; ++i) {
++            explore_queue.push_back(champ);
++        }
++        for (const auto & l : levels) {
++            if (l.k == champ) {
++                continue;
++            }
++            for (int32_t i = 0; i < cfg.explore; ++i) {
++                explore_queue.push_back(l.k);
++            }
++        }
++
++        explore_pos     = 0;
++        explore_done    = cfg.explore == 0;
++        warmup_left     = cfg.warmup;
++        valid_rounds    = 0;
++        last_force_round = 0;
++        used_seq        = 0;
++        last_challenger = -1;
++        challenger_streak = 0;
++        accept_up       = 0;
++        accept_down     = 0;
++        rejected_rounds = 0;
++        plain_tokens_remaining = 0;
++        backoff_span = initial_backoff_span;
++    }
++
++    // Pick the draft length for a new logical round. `cap` is the hard upper
++    // bound from the context/output budget and the configured maximum.
++    choice choose(int32_t cap) {
++        choice res;
++
++        if (cap <= 0 || levels.empty()) {
++            res.k = cap;
++            res.constrained = true;
++            return res;
++        }
++
++        if (plain_tokens_remaining > 0) {
++            res.k = 0;
++            return res;
++        }
++
++        if (is_recovery_probe()) {
++            // A single candidate tests whether to resume without spending a
++            // full verification batch or changing the scores for normal levels.
++            res.k = 1;
++            res.forced = true;
++            return res;
++        }
++
++        const int32_t legal_max = max_legal(cap);
++
++        if (legal_max < cfg.k_min) {
++            // We can still run with the cap, but it is outside the candidate set
++            // (e.g. a short tail). Do not use the result to update the policy.
++            res.k = cap;
++            res.constrained = true;
++            res.learn = false;
++            return res;
++        }
++
++        if (!cfg.accept_only && !explore_done) {
++            if (warmup_left > 0) {
++                // Start every request at the configured level and ignore the
++                // first few rounds, which include graph and cache start-up
++                // effects, before comparing levels.
++                --warmup_left;
++                const int32_t k = std::min(champ, legal_max);
++                res.k = k;
++                res.constrained = k != champ;
++                res.learn = false;
++                return res;
++            }
++
++            while (explore_pos < (int32_t) explore_queue.size()) {
++                const int32_t k = explore_queue[explore_pos];
++                if (k > cap) {
++                    // The queued exploration does not fit into this round. Keep
++                    // it queued in case a later round has more room, but run the
++                    // current best legal level instead.
++                    break;
++                }
++                explore_pos++;
++                res.k = k;
++                res.explore = true;
++                res.learn = k >= cfg.k_min && k <= cfg.k_max;
++                return res;
++            }
++
++            const int32_t k = std::min(champ, legal_max);
++            res.k = k;
++            res.explore = true;
++            res.constrained = k != champ;
++            res.learn = !res.constrained && k >= cfg.k_min;
++            return res;
++        }
++
++        if (!cfg.accept_only && cfg.reexplore > 0 && valid_rounds > 0 &&
++                valid_rounds % (uint64_t) cfg.reexplore == 0 && last_force_round != valid_rounds) {
++            // Re-measure the least recently used legal level once.
++            int32_t k = -1;
++            uint64_t best_used = std::numeric_limits<uint64_t>::max();
++            for (const auto & l : levels) {
++                if (l.k > legal_max) {
++                    continue;
++                }
++                if (l.last_used < best_used) {
++                    best_used = l.last_used;
++                    k = l.k;
++                }
++            }
++            if (k > 0) {
++                last_force_round = valid_rounds;
++                res.k = k;
++                res.forced = true;
++                res.explore = true;
++                res.learn = true;
++                return res;
++            }
++        }
++
++        const int32_t k = std::min(champ, legal_max);
++        res.k = k;
++        res.constrained = k != champ;
++        res.learn = !res.constrained;
++        return res;
++    }
++
++    // Record one completed logical round. `b` is the number of tokens really
++    // committed (including the correction/bonus token), `t_ms` is the round
++    // time in milliseconds. Invalid/incomplete rounds are ignored.
++    void observe(int32_t k, int32_t b, double t_ms, bool valid = true) {
++        if (!valid || b < 1 || !std::isfinite(t_ms) || t_ms <= 0.0) {
++            return;
++        }
++
++        level * lv = find(k);
++        if (!lv) {
++            return;
++        }
++
++        lv->win.push_back(sample{b, t_ms});
++        lv->sum_b += b;
++        lv->sum_t += t_ms;
++        while ((int32_t) lv->win.size() > cfg.window) {
++            lv->sum_b -= lv->win.front().b;
++            lv->sum_t -= lv->win.front().t;
++            lv->win.pop_front();
++        }
++        lv->n_valid++;
++        lv->last_used = ++used_seq;
++
++        if (cfg.accept_only) {
++            observe_accept_only(*lv, b);
++            return;
++        }
++
++        valid_rounds++;
++
++        if (!explore_done) {
++            bool all_explored = true;
++            for (const auto & l : levels) {
++                if (l.n_valid < (uint64_t) cfg.explore) {
++                    all_explored = false;
++                    break;
++                }
++            }
++            if (all_explored) {
++                champ = best_level();
++                explore_done = true;
++                last_challenger = -1;
++                challenger_streak = 0;
++            }
++            return;
++        }
++
++        const int32_t best = best_level();
++        if (best == champ) {
++            last_challenger = -1;
++            challenger_streak = 0;
++            return;
++        }
++
++        const double sc = score_level(champ);
++        const double sb = score_level(best);
++        if (sc > 0.0 && sb >= sc * (1.0 + cfg.switch_margin)) {
++            if (last_challenger == best) {
++                challenger_streak++;
++            } else {
++                last_challenger = best;
++                challenger_streak = 1;
++            }
++            if (challenger_streak >= cfg.switch_streak) {
++                champ = best;
++                last_challenger = -1;
++                challenger_streak = 0;
++            }
++        } else {
++            last_challenger = -1;
++            challenger_streak = 0;
++        }
++    }
++
++    bool is_recovery_probe() const {
++        return cfg.backoff && rejected_rounds == rejection_threshold && plain_tokens_remaining == 0;
++    }
++
++    // Feed the verified acceptance count once per completed draft round.
++    // A miss during a recovery probe starts a longer pause immediately.
++    void observe_acceptance(int32_t accepted) {
++        if (!cfg.backoff || plain_tokens_remaining > 0) {
++            return;
++        }
++        if (accepted > 0) {
++            rejected_rounds = 0;
++            backoff_span = initial_backoff_span;
++            return;
++        }
++
++        rejected_rounds = std::min(rejected_rounds + 1, rejection_threshold);
++        if (rejected_rounds == rejection_threshold) {
++            plain_tokens_remaining = backoff_span;
++            backoff_span = std::min(backoff_span * 2, max_backoff_span);
++        }
++    }
++
++    // Count actual plain-decode tokens so retry attempts and failed batches
++    // cannot use up a pause without making decoding progress.
++    void on_plain_token() {
++        if (plain_tokens_remaining > 0) {
++            --plain_tokens_remaining;
++        }
++    }
++
++    double score(int32_t k) const {
++        const level * lv = find(k);
++        if (!lv) {
++            return -1.0;
++        }
++        return score_level(k);
++    }
++
++    int32_t n_valid(int32_t k) const {
++        const level * lv = find(k);
++        return lv ? (int32_t) lv->n_valid : 0;
++    }
++
++    bool is_exploring() const {
++        return !explore_done;
++    }
++
++private:
++    struct sample {
++        int32_t b;
++        double t;
++    };
++
++    struct level {
++        int32_t k = 0;
++
++        std::deque<sample> win;
++        double sum_b = 0.0;
++        double sum_t = 0.0;
++        uint64_t n_valid = 0;
++        uint64_t last_used = 0;
++    };
++
++    const level * find(int32_t k) const {
++        for (const auto & l : levels) {
++            if (l.k == k) {
++                return &l;
++            }
++        }
++        return nullptr;
++    }
++
++    level * find(int32_t k) {
++        for (auto & l : levels) {
++            if (l.k == k) {
++                return &l;
++            }
++        }
++        return nullptr;
++    }
++
++    int32_t max_legal(int32_t cap) const {
++        int32_t res = 0;
++        for (const auto & l : levels) {
++            if (l.k <= cap) {
++                res = l.k;
++            }
++        }
++        return res;
++    }
++
++    double score_level(int32_t k) const {
++        const level * lv = find(k);
++        if (!lv || lv->win.empty() || lv->sum_t <= 0.0) {
++            return -1.0;
++        }
++        return 1000.0 * lv->sum_b / lv->sum_t;
++    }
++
++    int32_t best_level() const {
++        int32_t best = champ;
++        double best_score = -1.0;
++        for (const auto & l : levels) {
++            const double s = score_level(l.k);
++            if (s > best_score) {
++                best_score = s;
++                best = l.k;
++            }
++        }
++        return best;
++    }
++
++    void observe_accept_only(const level & lv, int32_t b) {
++        // Accepted draft tokens: b - 1 (b includes the target correction/bonus token).
++        const int32_t accepted = std::max(0, b - 1);
++        const double rate = lv.k > 0 ? (double) accepted / (double) lv.k : 0.0;
++
++        // Track the acceptance of the champion level over consecutive rounds.
++        if (lv.k == champ) {
++            if (rate >= cfg.accept_high) {
++                accept_up++;
++                accept_down = 0;
++            } else if (rate <= cfg.accept_low) {
++                accept_down++;
++                accept_up = 0;
++            } else {
++                accept_up = 0;
++                accept_down = 0;
++            }
++
++            if (accept_up >= cfg.switch_streak) {
++                int32_t next = champ;
++                for (const auto & l : levels) {
++                    if (l.k > champ) {
++                        next = l.k;
++                        break;
++                    }
++                }
++                if (next != champ) {
++                    champ = next;
++                }
++                accept_up = 0;
++            } else if (accept_down >= cfg.switch_streak) {
++                int32_t next = champ;
++                for (auto it = levels.rbegin(); it != levels.rend(); ++it) {
++                    if (it->k < champ) {
++                        next = it->k;
++                        break;
++                    }
++                }
++                if (next != champ) {
++                    champ = next;
++                }
++                accept_down = 0;
++            }
++        }
++    }
++
++    common_spec_adaptive_config cfg;
++
++    std::vector<level> levels;
++    std::vector<int32_t> explore_queue;
++    int32_t explore_pos = 0;
++    bool explore_done = false;
++    int32_t warmup_left = 0;
++
++    int32_t champ = 0;
++    uint64_t valid_rounds = 0;
++    uint64_t last_force_round = 0;
++    uint64_t used_seq = 0;
++
++    int32_t last_challenger = -1;
++    int32_t challenger_streak = 0;
++
++    int32_t accept_up = 0;
++    int32_t accept_down = 0;
++
++    static constexpr int32_t rejection_threshold = 3;
++    static constexpr int32_t initial_backoff_span = 8;
++    static constexpr int32_t max_backoff_span = 32;
++    int32_t rejected_rounds = 0;
++    int32_t plain_tokens_remaining = 0;
++    int32_t backoff_span = initial_backoff_span;
++};
+diff --git a/common/speculative.cpp b/common/speculative.cpp
+index 6c3536279..5c5e1c51c 100644
+--- a/common/speculative.cpp
++++ b/common/speculative.cpp
+@@ -14,6 +14,7 @@
+ #include <cassert>
+ #include <cmath>
+ #include <cstring>
++#include <cstdlib>
+ #include <fstream>
+ #include <iomanip>
+ #include <map>
+@@ -993,6 +994,7 @@ struct common_speculative_impl_draft_dflash : public common_speculative_impl {
+ 
+     // backend sampler chain per seq, attached to ctx_dft
+     std::vector<llama_sampler *> backend_chains;
++    bool backend_greedy = false;
+ 
+     int32_t n_embd_dec = 0;  // draft hidden size
+     int32_t n_embd_enc = 0;  // target_layer_ids_n * target_hidden_size
+@@ -1114,10 +1116,13 @@ protected:
+ 
+         // offload draft sampling to the backend
+         backend_chains.assign(n_seq, nullptr);
++        backend_greedy = type == COMMON_SPECULATIVE_TYPE_DRAFT_DFLASH &&
++                         params.p_min <= 0.0f && !params.probabilistic &&
++                         std::getenv("LLAMA_COURSE_DFLASH_GPU_GREEDY") != nullptr;
+         if (this->params.backend_sampling && opt.backend_sampling) {
+             for (llama_seq_id seq_id = 0; seq_id < (llama_seq_id) n_seq; ++seq_id) {
+                 llama_sampler * chain = llama_sampler_chain_init(llama_sampler_chain_default_params());
+-                llama_sampler_chain_add(chain, llama_sampler_init_top_k(10));
++                llama_sampler_chain_add(chain, backend_greedy ? llama_sampler_init_greedy() : llama_sampler_init_top_k(10));
+ 
+                 if (!llama_set_sampler(ctx_dft, seq_id, chain)) {
+                     SPC_WRN("backend offload failed for seq_id=%d; using CPU sampler\n", (int) seq_id);
+@@ -1269,7 +1274,13 @@ public:
+                         batch_inject.add_embd_row(row, pos_arr, seq_id, false);
+                     }
+ 
++                    const int64_t t_process = ggml_time_us();
+                     const int32_t rc = llama_process(ctx_dft, LLAMA_PROCESS_TYPE_DECODE, batch_inject.get());
++                    const int64_t process_us = ggml_time_us() - t_process;
++                    if (std::getenv("LLAMA_COURSE_PROFILE") != nullptr) {
++                        SPC_INF("course_profile injection seq=%d n_chunk=%d us=%lld\n",
++                                (int) seq_id, (int) n_chunk, (long long) process_us);
++                    }
+                     if (rc != 0) {
+                         LOG_ERR("%s: llama_process(ctx_dft) failed rc=%d (n_tokens=%d, offset=%d)\n",
+                                 __func__, rc, (int) n_chunk, (int) offset);
+@@ -1300,7 +1311,13 @@ public:
+                     const llama_pos pos_arr[4] = { p, p, p, 0 };
+                     batch_inject.add_embd({ features_buf.data() + (size_t) i * n_embd_enc, 1, (size_t) n_embd_enc }, pos_arr, seq_id, false);
+                 }
++                const int64_t t_process = ggml_time_us();
+                 const int32_t rc = llama_process(ctx_dft, LLAMA_PROCESS_TYPE_DECODE, batch_inject.get());
++                const int64_t process_us = ggml_time_us() - t_process;
++                if (std::getenv("LLAMA_COURSE_PROFILE") != nullptr) {
++                    SPC_INF("course_profile injection_host seq=%d n_chunk=%d us=%lld\n",
++                            (int) seq_id, (int) n_chunk, (long long) process_us);
++                }
+                 if (rc != 0) {
+                     LOG_ERR("%s: llama_process(ctx_dft) failed rc=%d (n_tokens=%d, offset=%d)\n",
+                             __func__, rc, (int) n_chunk, (int) offset);
+@@ -1315,6 +1332,7 @@ public:
+ 
+     void draft(common_speculative_draft_params_vec & dparams) override {
+         auto & ctx_dft = params.ctx_dft;
++        const int64_t t_draft = ggml_time_us();
+ 
+         batch.clear();
+ 
+@@ -1333,7 +1351,10 @@ public:
+ 
+             const int32_t n = (int32_t) dp.pos0;
+ 
+-            const int32_t n_draft = params.n_max;
++            const int32_t n_draft = dp.n_max > 0 ? std::min(params.n_max, dp.n_max) : params.n_max;
++            if (n_draft <= 0) {
++                continue;
++            }
+             const int32_t n_block_tokens = n_draft + 1;
+             i_block_beg[seq_id] = batch.size();
+             n_block    [seq_id] = n_block_tokens;
+@@ -1352,7 +1373,6 @@ public:
+             LOG_WRN("%s: llama_process returned %d\n", __func__, ret);
+             return;
+         }
+-
+         for (llama_seq_id seq_id = 0; seq_id < (llama_seq_id) n_seq; ++seq_id) {
+             if (i_block_beg[seq_id] < 0) {
+                 continue;
+@@ -1368,6 +1388,15 @@ public:
+ 
+             // greedily read the predicted block at this sequence's noise positions 1..n_block_tokens-1
+             for (int32_t i = 1; i < n_block_tokens; ++i) {
++                if (backend_greedy && backend_chains[seq_id]) {
++                    const auto token = llama_get_sampled_token_ith(ctx_dft, beg + i);
++                    if (token == LLAMA_TOKEN_NULL) {
++                        break;
++                    }
++                    result.push_back(token);
++                    continue;
++                }
++
+                 common_sampler_sample(smpl, ctx_dft, beg + i, true);
+ 
+                 const auto * cur_p = common_sampler_get_candidates(smpl, true);
+@@ -1389,10 +1418,14 @@ public:
+                 result.push_back(id);
+             }
+ 
+-            if (result.size() < (size_t) params.n_min) {
++            const int32_t n_min = std::min(params.n_min, n_block_tokens - 1);
++            if (result.size() < (size_t) n_min) {
+                 result.clear();
+             }
+         }
++        if (std::getenv("LLAMA_COURSE_PROFILE") != nullptr) {
++            SPC_INF("course_profile draft us=%lld\n", (long long) (ggml_time_us() - t_draft));
++        }
+     }
+ 
+     void accept(llama_seq_id /*seq_id*/, uint16_t /*n_accepted*/, bool /*is_other*/) override {
+@@ -2533,7 +2566,7 @@ struct common_speculative_impl_ngram_simple : public common_speculative_impl {
+                 continue;
+             }
+ 
+-            *dp.result = common_ngram_simple_draft(config, *dp.prompt, dp.id_last);
++            *dp.result = dp.prompt_match ? *dp.prompt_match : common_ngram_simple_draft(config, *dp.prompt, dp.id_last);
+         }
+     }
+ 
+diff --git a/common/speculative.h b/common/speculative.h
+index 949114f35..3ded2daf9 100644
+--- a/common/speculative.h
++++ b/common/speculative.h
+@@ -79,6 +79,9 @@ struct common_speculative_draft_params {
+     // the target's temp and seed, read only when the drafter samples probabilistically
+     float    temp = 1.0f;
+     uint32_t seed = LLAMA_DEFAULT_SEED;
++
++    // Optional prompt search result. An empty vector delegates to the next drafter.
++    const llama_tokens * prompt_match = nullptr;
+ };
+ 
+ common_speculative_draft_params & common_speculative_get_draft_params(common_speculative * spec, llama_seq_id seq_id);
+diff --git a/ggml/src/ggml-cuda/argmax.cu b/ggml/src/ggml-cuda/argmax.cu
+index 19c2ff879..2abb9e352 100644
+--- a/ggml/src/ggml-cuda/argmax.cu
++++ b/ggml/src/ggml-cuda/argmax.cu
+@@ -1,5 +1,6 @@
+ #include <algorithm>
+ #include <cstdint>
++#include <cstdlib>
+ 
+ #include "argmax.cuh"
+ #include "common-context.cuh"
+@@ -67,6 +68,70 @@ static __global__ void argmax_f32(const float * __restrict__ x, int32_t * __rest
+     }
+ }
+ 
++struct argmax_pair {
++    float value;
++    int index;
++};
++
++// Keep the first index for tied logits, as in a left-to-right CPU argmax.
++static __device__ __forceinline__ argmax_pair argmax_choose(argmax_pair a, argmax_pair b) {
++    return b.index >= 0 && (a.index < 0 || b.value > a.value || (b.value == a.value && b.index < a.index)) ? b : a;
++}
++
++static __device__ __forceinline__ argmax_pair argmax_warp(argmax_pair best) {
++#pragma unroll
++    for (int step = WARP_SIZE / 2; step > 0; step /= 2) {
++        const argmax_pair other = {
++            ggml_cuda_shfl_xor(best.value, step, WARP_SIZE),
++            ggml_cuda_shfl_xor(best.index, step, WARP_SIZE),
++        };
++        best = argmax_choose(best, other);
++    }
++    return best;
++}
++
++template<int tile_cols, int block_size>
++static __global__ void argmax_f32_partial(const float * __restrict__ x, argmax_pair * __restrict__ partial,
++                                         int64_t cols) {
++    __shared__ argmax_pair warps[block_size / WARP_SIZE];
++    const int64_t first = (int64_t) blockIdx.x * tile_cols;
++    const int64_t end = min(first + tile_cols, cols);
++    const float * row = x + (int64_t) blockIdx.y * cols;
++    argmax_pair best = {-INFINITY, -1};
++    for (int64_t col = first + threadIdx.x; col < end; col += block_size) {
++        const float value = row[col];
++        if (value >= -INFINITY) {
++            best = argmax_choose(best, {value, (int) col});
++        }
++    }
++    best = argmax_warp(best);
++    const int lane = threadIdx.x % WARP_SIZE;
++    const int warp = threadIdx.x / WARP_SIZE;
++    if (lane == 0) {
++        warps[warp] = best;
++    }
++    __syncthreads();
++    if (warp == 0) {
++        best = lane < block_size / WARP_SIZE ? warps[lane] : argmax_pair{-INFINITY, -1};
++        best = argmax_warp(best);
++        if (lane == 0) {
++            partial[(int64_t) blockIdx.y * gridDim.x + blockIdx.x] = best;
++        }
++    }
++}
++
++static __global__ void argmax_f32_finish(const argmax_pair * __restrict__ partial, int32_t * __restrict__ dst,
++                                        int ntiles) {
++    argmax_pair best = {-INFINITY, -1};
++    for (int tile = threadIdx.x; tile < ntiles; tile += WARP_SIZE) {
++        best = argmax_choose(best, partial[(int64_t) blockIdx.x * ntiles + tile]);
++    }
++    best = argmax_warp(best);
++    if (threadIdx.x == 0) {
++        dst[blockIdx.x] = best.index;
++    }
++}
++
+ void ggml_cuda_argmax(ggml_backend_cuda_context & ctx, ggml_tensor * dst) {
+     const ggml_tensor * src0 = dst->src[0];
+ 
+@@ -83,6 +148,18 @@ void ggml_cuda_argmax(ggml_backend_cuda_context & ctx, ggml_tensor * dst) {
+ 
+     cudaStream_t stream = ctx.stream();
+ 
++    static const bool batch_greedy = std::getenv("LLAMA_COURSE_BATCH_GREEDY") != nullptr;
++    if (batch_greedy && ne00 >= 65536 && ne00 <= INT32_MAX && nrows <= 32) {
++        constexpr int tile_cols = 16384;
++        constexpr int block_size = 256;
++        const int ntiles = (ne00 + tile_cols - 1) / tile_cols;
++        ggml_cuda_pool_alloc<argmax_pair> partial(ctx.pool(), ntiles * nrows);
++        argmax_f32_partial<tile_cols, block_size><<<dim3(ntiles, nrows), block_size, 0, stream>>>(
++            src0_d, partial.get(), ne00);
++        argmax_f32_finish<<<nrows, WARP_SIZE, 0, stream>>>(partial.get(), dst_d, ntiles);
++        return;
++    }
++
+     const int64_t num_blocks = nrows;
+     const int64_t num_threads = std::min<int64_t>(1024, (ne00 + WARP_SIZE - 1) / WARP_SIZE * WARP_SIZE);
+     const dim3 blocks_dim(num_threads, 1, 1);
+diff --git a/ggml/src/ggml-cuda/fusion.cu b/ggml/src/ggml-cuda/fusion.cu
+index 450c4f0f2..ed7700016 100644
+--- a/ggml/src/ggml-cuda/fusion.cu
++++ b/ggml/src/ggml-cuda/fusion.cu
+@@ -1120,7 +1120,8 @@ static bool ggml_cuda_can_fuse(const struct ggml_cgraph *                cgraph,
+ 
+         if (ggml_cuda_should_fuse_mul_mat(ffn_up, ffn_gate, glu)) {
+             // mmvq quantizes src1 into a pool buffer before the matmul writes, so the output may overlap src1
+-            const bool src1_quantized = !ggml_cuda_should_fuse_mul_mat_vec_f(ffn_up, ffn_gate) && ggml_cuda_should_fuse_mul_mat_vec_q(ffn_up);
++            const bool src1_quantized = ggml_cuda_should_fuse_mul_mat_q_few(ffn_up, ffn_gate, glu) ||
++                (!ggml_cuda_should_fuse_mul_mat_vec_f(ffn_up, ffn_gate) && ggml_cuda_should_fuse_mul_mat_vec_q(ffn_up));
+             int out_nodes[] = { node_idx + 2 };
+             return ggml_cuda_check_fusion_memory_ranges(cgraph, node_idx, (int)ops.size(), out_nodes, 1, src1_quantized ? ffn_up->src[1] : nullptr);
+         }
+@@ -2114,7 +2115,9 @@ int ggml_cuda_try_fuse(ggml_backend_cuda_context * cuda_ctx, ggml_cgraph * cgrap
+             const ggml_tensor * scale   = nullptr;
+ 
+             // one block reads all logits before it writes, so logits may alias the out nodes
+-            const ggml_tensor * logits_may_alias = ggml_nrows(node) <= TOPK_MOE_ROWS_PER_BLOCK ? logits : nullptr;
++            // The 40-expert specialization uses one row per block.
++            const int rows_per_block = logits->ne[0] == 40 ? 1 : TOPK_MOE_ROWS_PER_BLOCK;
++            const ggml_tensor * logits_may_alias = ggml_nrows(node) <= rows_per_block ? logits : nullptr;
+ 
+             if (!args.delayed_softmax) {
+                 int out_nodes[2];  // nodes which can't be elided
+@@ -2154,7 +2157,7 @@ int ggml_cuda_try_fuse(ggml_backend_cuda_context * cuda_ctx, ggml_cgraph * cgrap
+                 out_nodes[1] = i + ops.size() - 1;
+ 
+                 if (ggml_can_fuse_subgraph(cgraph, i, ops.size(), ops.data(), out_nodes, 2) &&
+-                        ggml_cuda_should_use_topk_moe(node, logits, weights, ids) &&
++                        ggml_cuda_should_use_topk_moe(node, logits, weights, ids, args) &&
+                         ggml_cuda_check_fusion_memory_ranges(cgraph, i, ops.size(), out_nodes, 2, logits_may_alias)) {
+                     ggml_cuda_op_topk_moe(*cuda_ctx, logits, weights, ids, denom, scale, bias, args);
+                     return ops.size() - 1;
+@@ -2169,7 +2172,7 @@ int ggml_cuda_try_fuse(ggml_backend_cuda_context * cuda_ctx, ggml_cgraph * cgrap
+ 
+                 int out_nodes[2] = { i + 1, i + 5 };
+                 if (ggml_can_fuse_subgraph(cgraph, i, ops.size(), ops.data(), out_nodes, 2) &&
+-                        ggml_cuda_should_use_topk_moe(softmax, logits, weights, ids) &&
++                        ggml_cuda_should_use_topk_moe(softmax, logits, weights, ids, args) &&
+                         ggml_cuda_check_fusion_memory_ranges(cgraph, i, ops.size(), out_nodes, 2, logits_may_alias)) {
+                     ggml_cuda_op_topk_moe(*cuda_ctx, logits, weights, ids, denom, scale, bias, args);
+                     return ops.size() - 1;
+@@ -2425,6 +2428,22 @@ int ggml_cuda_try_fuse(ggml_backend_cuda_context * cuda_ctx, ggml_cgraph * cgrap
+                 fused_node_count  = 3;
+                 break;
+             }
++
++            if (ggml_cuda_should_fuse_mul_mat_q_few(up, gate, glu)) {
++                int out_nodes[] = { i + 2 };
++                if (!ggml_cuda_check_fusion_memory_ranges(cgraph, i, 3, out_nodes, 1, src1)) {
++                    continue;
++                }
++                ggml_cuda_mm_fusion_args_host fusion_data{};
++                fusion_data.gate       = gate->src[0];
++                fusion_data.glu_op     = ggml_get_glu_op(glu);
++                fusion_data.glu_limit  = ggml_get_op_params_f32(glu, 3);
++
++                ggml_cuda_mul_mat_q_few_gate_up(*cuda_ctx, src0, src1, glu, &fusion_data);
++                fused_mul_mat_vec = true;
++                fused_node_count  = 3;
++                break;
++            }
+         }
+     }
+ 
+@@ -2639,7 +2658,8 @@ void ggml_cuda_fusion_add_alloc_deps(ggml_backend_cuda_context * cuda_ctx, ggml_
+             ggml_tensor * gate = glu->src[0];
+             ggml_tensor * up   = glu->src[1];
+             const bool ok = (gate == cgraph->nodes[i] && up == cgraph->nodes[i + 1]) || (gate == cgraph->nodes[i + 1] && up == cgraph->nodes[i]);
+-            if (ok && ggml_cuda_mul_mat_q_fusion_matches(up, gate, glu, cuda_ctx->device)) {
++            if (ok && (ggml_cuda_mul_mat_q_fusion_matches(up, gate, glu, cuda_ctx->device) ||
++                       ggml_cuda_should_fuse_mul_mat_q_few(up, gate, glu))) {
+                 add_alloc_deps(i, i + 2);
+                 i += 2;
+                 continue;
+@@ -2706,7 +2726,7 @@ void ggml_cuda_fusion_add_alloc_deps(ggml_backend_cuda_context * cuda_ctx, ggml_
+                     out_nodes[1] = i + ops.size() - 1;
+ 
+                     if (ggml_can_fuse_subgraph(cgraph, i, ops.size(), ops.data(), out_nodes, 2) &&
+-                            ggml_cuda_should_use_topk_moe(node, logits, weights, ids)) {
++                            ggml_cuda_should_use_topk_moe(node, logits, weights, ids, args)) {
+ 
+                         add_alloc_deps(i, i + ops.size());
+                         i += ops.size() - 1;
+diff --git a/ggml/src/ggml-cuda/mmq-few.cu b/ggml/src/ggml-cuda/mmq-few.cu
+index 4a5ea0e38..df2a56e89 100644
+--- a/ggml/src/ggml-cuda/mmq-few.cu
++++ b/ggml/src/ggml-cuda/mmq-few.cu
+@@ -10,7 +10,9 @@
+ #include "mmvq.cuh"
+ #include "quantize.cuh"
+ #include "vecdotq.cuh"
++#include "unary.cuh"
+ 
++#include <cstdlib>
+ #include <type_traits>
+ 
+ // mul_mat_q_few for NVIDIA uses the int8 MMA fragment layout and cp.async, mul_mat_q_few_wmma for RDNA the WMMA layout. Not on MUSA.
+@@ -58,7 +60,8 @@ static constexpr __host__ __device__ mmq_q8_1_ds_layout mmq_few_ds_layout(const
+ // fp4: NVFP4 with 4-bit src1, which has enough free registers for 2 units with 3 column groups.
+ // F8_E4M3: 1 unit, else a block needs 72 KB of shared memory and only one fits into an SM.
+ static constexpr __host__ __device__ int mmq_few_nunits_stage(const ggml_type type, const int ncg, const int nmt, const bool fp4) {
+-    return type == GGML_TYPE_Q6_K || type == GGML_TYPE_F8_E4M3 || (ncg > 2 && !fp4) || nmt > 1 ? 1 : 2;
++    return type == GGML_TYPE_Q6_K || type == GGML_TYPE_F8_E4M3 || (ncg > 2 && !fp4) ||
++           nmt > 1 || ((type == GGML_TYPE_Q4_K || type == GGML_TYPE_Q5_K) && ncg == 2 && nmt == 1) ? 1 : 2;
+ }
+ 
+ // A third ring stage only makes Q6_K faster, the other types get slower on large matrices.
+@@ -720,8 +723,9 @@ static __device__ __forceinline__ void mmq_few_write_back(
+ 
+ // has_ids: MUL_MAT_ID, blockIdx.y is a pair of quantize_mmq_few_id_q8_1, its expert is the src0 channel and dst dims 1 and 2 are slot and token.
+ // fp4: NVFP4 src0 with 4-bit src1, which has a scale per column in y_scale. x_scale is an optional scale of all of src0 (NVFP4, F8_E4M3).
+-template <ggml_type type, int ncg, int nmt, bool has_ids, bool fp4>
+-__launch_bounds__(MMQ_FEW_NWARPS*ggml_cuda_get_physical_warp_size(), 1)
++template <ggml_type type, int ncg, int nmt, bool has_ids, bool fp4, bool deeper_pipeline = false, int l2_prefetch = 0>
++__launch_bounds__(MMQ_FEW_NWARPS*ggml_cuda_get_physical_warp_size(),
++                  ((type == GGML_TYPE_Q4_K || type == GGML_TYPE_Q5_K) && ncg == 2 && nmt == 1) ? 3 : 1)
+ static __global__ void mul_mat_q_few(
+         const char * x, const int4 * y_ptr, const float * y_scale, const float * x_scale, void * dst,
+         const int nunits, const int nrows_x, const int ncols_dst, const int64_t stride_row_x, const int stride_col_dst,
+@@ -743,7 +747,7 @@ static __global__ void mul_mat_q_few(
+     constexpr int  unit_size    = mmq_few_unit_size(type);
+     constexpr int  nrows        = nmt*MMQ_FEW_NROWS;
+     constexpr int  nunits_stage = mmq_few_nunits_stage(type, ncg, nmt, fp4);
+-    constexpr int  nstages      = mmq_few_nstages(type);
++    constexpr int  nstages      = mmq_few_nstages(type) + (deeper_pipeline ? 1 : 0);
+     constexpr bool unaligned    = mmq_few_unaligned(type, nunits_stage);
+     constexpr int  nchunks      = mmq_few_nchunks(type, nunits_stage);
+     constexpr int  sram_stride  = mmq_few_sram_stride(type, nunits_stage);
+@@ -796,10 +800,10 @@ static __global__ void mul_mat_q_few(
+                 if constexpr (unaligned) {
+                     const int off = (uintptr_t) src % 16;
+                     if (16*ic < off + nunits_stage*unit_size) {
+-                        cp_async_cg_16<0>(dst_stage + i*sram_stride + 16*ic, src - off + 16*ic);
++                        cp_async_cg_16<l2_prefetch>(dst_stage + i*sram_stride + 16*ic, src - off + 16*ic);
+                     }
+                 } else {
+-                    cp_async_cg_16<0>(dst_stage + i*sram_stride + 16*ic, src + 16*ic);
++                    cp_async_cg_16<l2_prefetch>(dst_stage + i*sram_stride + 16*ic, src + 16*ic);
+                 }
+             }
+         }
+@@ -965,6 +969,158 @@ static __global__ void mul_mat_q_few(
+ #endif // defined(CP_ASYNC_AVAILABLE)
+ }
+ 
++// Fused gate/up + SwiGLU for the small-batch Q4_K path. The arithmetic of each
++// matrix is the same as mul_mat_q_few with nmt=1, ncg=2, but both weights share
++// the activation fragments and the intermediate gate/up buffers are not written.
++__launch_bounds__(MMQ_FEW_NWARPS*WARP_SIZE, 2)
++static __global__ void mul_mat_q_few_gate_up_q4k(
++        const char * up, const char * gate, const int4 * y_ptr, void * dst,
++        const int nunits, const int nrows_x, const int ncols_dst,
++        const int64_t stride_row_x, const int stride_col_dst) {
++#if defined(CP_ASYNC_AVAILABLE)
++    constexpr int nwarps = MMQ_FEW_NWARPS;
++    constexpr int warp_size = WARP_SIZE;
++    constexpr int nrows = MMQ_FEW_NROWS;
++    constexpr int nstages = 2;
++    constexpr int ncg = 2;
++    constexpr int unit_size = 144; // Q4_K: 256 values in 144 bytes
++    constexpr int sram_stride = unit_size;
++    constexpr int nchunks = unit_size / 16;
++    constexpr int nbytes_stage = nrows * sram_stride;
++    constexpr int ncopies = nrows * nchunks;
++    constexpr int nsum = ncg * 4;
++
++    extern __shared__ char data_mmq_few[];
++    char * ring_up   = data_mmq_few + threadIdx.y*nstages*nbytes_stage;
++    char * ring_gate = data_mmq_few + (nwarps + threadIdx.y)*nstages*nbytes_stage;
++
++    const int row0_blk = blockIdx.x*nrows;
++    const int iu_begin = threadIdx.y;
++    const int iu_step  = nwarps;
++
++    auto load_stage = [&](char * ring, const char * w, const int stage, const int iu0) {
++        const unsigned int dst_stage = ggml_cuda_cvta_generic_to_shared(ring + stage*nbytes_stage);
++#pragma unroll
++        for (int c0 = 0; c0 < ncopies; c0 += warp_size) {
++            const int c  = c0 + threadIdx.x;
++            const int i  = c / nchunks;
++            const int ic = c % nchunks;
++            if (ncopies % warp_size == 0 || c < ncopies) {
++                const int row = min(row0_blk + i, nrows_x - 1);
++                const char * src = w + int64_t(row)*stride_row_x + int64_t(iu0)*unit_size + 16*ic;
++                cp_async_cg_16<0>(dst_stage + i*sram_stride + 16*ic, src);
++            }
++        }
++    };
++
++    // Two rings per warp: one for up and one for gate. Both weights are loaded
++    // for the same K unit so each activation fragment is used twice.
++#pragma unroll
++    for (int stage = 0; stage < nstages - 1; ++stage) {
++        const int iu0 = iu_begin + stage*iu_step;
++        if (iu0 < nunits) {
++            load_stage(ring_up,   up,   stage, iu0);
++            load_stage(ring_gate, gate, stage, iu0);
++        }
++        cp_async_commit_group();
++    }
++
++    mmq_few_y_frag yf[1][ncg];
++    auto load_y = [&](const int iu) {
++#pragma unroll
++        for (int c = 0; c < ncg; ++c) {
++            mmq_few_load_y(yf[0][c], y_ptr + (int64_t(iu)*ncg + c)*MMQ_FEW_Q8_1_INT4);
++        }
++    };
++    if (iu_begin < nunits) {
++        load_y(iu_begin);
++    }
++
++    float sum_up[1][ncg][4] = {{{0.0f}}};
++    float sum_gate[1][ncg][4] = {{{0.0f}}};
++
++    for (int iter = 0, iu0 = iu_begin; iu0 < nunits; ++iter, iu0 += iu_step) {
++        const int iu_load = iu0 + (nstages - 1)*iu_step;
++        if (iu_load < nunits) {
++            const int stage = (iter + nstages - 1) % nstages;
++            load_stage(ring_up,   up,   stage, iu_load);
++            load_stage(ring_gate, gate, stage, iu_load);
++        }
++        cp_async_commit_group();
++
++        const bool has_next = iu0 + iu_step < nunits;
++
++        cp_async_wait_group<nstages - 1>();
++        ggml_cuda_syncwarp();
++
++        const char * xs_up   = ring_up   + (iter % nstages)*nbytes_stage;
++        const char * xs_gate = ring_gate + (iter % nstages)*nbytes_stage;
++
++        const char * const xr_up[2] = {
++            xs_up + (threadIdx.x/4 + 0)*sram_stride,
++            xs_up + (threadIdx.x/4 + 8)*sram_stride,
++        };
++        const char * const xr_gate[2] = {
++            xs_gate + (threadIdx.x/4 + 0)*sram_stride,
++            xs_gate + (threadIdx.x/4 + 8)*sram_stride,
++        };
++
++        mmq_few_vec_dot<GGML_TYPE_Q4_K, ncg>(xr_up,   yf[0], sum_up[0]);
++        mmq_few_vec_dot<GGML_TYPE_Q4_K, ncg>(xr_gate, yf[0], sum_gate[0]);
++
++        if (has_next) {
++            load_y(iu0 + iu_step);
++        }
++
++        ggml_cuda_syncwarp();
++    }
++    cp_async_wait_all();
++
++    // Reduce the K partitions of the 4 warps, as in mul_mat_q_few.
++    float * buf_up   = (float *) data_mmq_few;
++    float * buf_gate = buf_up + (nwarps - 1)*nsum*warp_size;
++    __syncthreads();
++    if (threadIdx.y > 0) {
++#pragma unroll
++        for (int i = 0; i < nsum; ++i) {
++            buf_up[  ((threadIdx.y - 1)*nsum + i)*warp_size + threadIdx.x] = (&sum_up[0][0][0])[i];
++            buf_gate[((threadIdx.y - 1)*nsum + i)*warp_size + threadIdx.x] = (&sum_gate[0][0][0])[i];
++        }
++    }
++    __syncthreads();
++    if (threadIdx.y > 0) {
++        return;
++    }
++#pragma unroll
++    for (int w = 0; w < nwarps - 1; ++w) {
++#pragma unroll
++        for (int i = 0; i < nsum; ++i) {
++            (&sum_up[0][0][0])[i]   += buf_up[  (w*nsum + i)*warp_size + threadIdx.x];
++            (&sum_gate[0][0][0])[i] += buf_gate[(w*nsum + i)*warp_size + threadIdx.x];
++        }
++    }
++
++    float * dst_f = (float *) dst;
++#pragma unroll
++    for (int c = 0; c < ncg; ++c) {
++#pragma unroll
++        for (int l = 0; l < 4; ++l) {
++            const int i = row0_blk + tile<16, 8, int>::get_i(l);
++            const int j = c*MMQ_FEW_NCOLS + tile<16, 8, int>::get_j(l);
++            if (i < nrows_x && j < ncols_dst) {
++                const float up_v   = sum_up  [0][c][l];
++                const float gate_v = sum_gate[0][c][l];
++                dst_f[int64_t(j)*stride_col_dst + i] =
++                    ggml_cuda_op_glu_single(GGML_GLU_OP_SWIGLU, gate_v, up_v, 0.0f);
++            }
++        }
++    }
++#else
++    GGML_UNUSED_VARS(up, gate, y_ptr, dst, nunits, nrows_x, ncols_dst, stride_row_x, stride_col_dst);
++    NO_DEVICE_CODE;
++#endif // defined(CP_ASYNC_AVAILABLE)
++}
++
+ // RDNA version with WMMA for up to 16 src1 columns. A WMMA multiplies 16x16 int8 matrices, see mma.cuh:
+ //   A = src1, B = src0, C = A @ B.
+ //   A and B: lane l holds the column resp. row l%16, the values [16k, 16k + 16) on RDNA3 and [8*(l/16), 8*(l/16) + 8) on RDNA4.
+@@ -1339,6 +1495,37 @@ static void launch_mul_mat_q_few(const ggml_tensor * src0, const ggml_tensor * s
+     const dim3 block_dims(warp_size, MMQ_FEW_NWARPS, 1);
+     const ggml_cuda_kernel_launch_params params(block_nums, block_dims, nbytes_shared, stream);
+     const size_t ts_dst = ggml_type_size(dst->type);
++
++    if constexpr (type == GGML_TYPE_Q4_K && !has_ids && !fp4 && ncg <= 2) {
++        static const bool opt = std::getenv("GGML_CUDA_COURSE_MMQ_PIPELINE3") != nullptr;
++        const auto & device = ggml_cuda_info().devices[ggml_cuda_get_device()];
++        if (opt && x_is_constant && device.cc == GGML_CUDA_CC_ADA_LOVELACE) {
++            // One more group of asynchronous weight loads in flight. The
++            // K partition, activation layout and accumulation order stay fixed.
++            const int deeper_bytes = nbytes_shared / mmq_few_nstages(type) * (mmq_few_nstages(type) + 1);
++            CUDA_SET_SHARED_MEMORY_LIMIT((mul_mat_q_few<type, ncg, nmt, has_ids, fp4, true>), deeper_bytes);
++            const ggml_cuda_kernel_launch_params deeper_params(block_nums, block_dims, deeper_bytes, stream);
++            ggml_cuda_kernel_launch(mul_mat_q_few<type, ncg, nmt, has_ids, fp4, true>, deeper_params,
++                (const char *) src0->data, src1_q, y_scale, x_scale, dst->data,
++                nunits, (int) ne01, (int) ne1, (int64_t) nb01, (int) (nb1/ts_dst),
++                (int) (ne12/ne02), (int64_t) nb02, (int) (nb2/ts_dst),
++                (int) (ne13/ne03), (int64_t) nb03, (int) (nb3/ts_dst), x_is_constant, pairs, dst->type);
++            return;
++        }
++
++        static const bool prefetch = std::getenv("GGML_CUDA_COURSE_MMQ_L2_PREFETCH") != nullptr;
++        if (prefetch && x_is_constant && device.cc == GGML_CUDA_CC_ADA_LOVELACE) {
++            // Fetch adjacent weight bytes into L2 without increasing shared memory.
++            CUDA_SET_SHARED_MEMORY_LIMIT((mul_mat_q_few<type, ncg, nmt, has_ids, fp4, false, 128>), nbytes_shared);
++            ggml_cuda_kernel_launch(mul_mat_q_few<type, ncg, nmt, has_ids, fp4, false, 128>, params,
++                (const char *) src0->data, src1_q, y_scale, x_scale, dst->data,
++                nunits, (int) ne01, (int) ne1, (int64_t) nb01, (int) (nb1/ts_dst),
++                (int) (ne12/ne02), (int64_t) nb02, (int) (nb2/ts_dst),
++                (int) (ne13/ne03), (int64_t) nb03, (int) (nb3/ts_dst), x_is_constant, pairs, dst->type);
++            return;
++        }
++    }
++
+     ggml_cuda_kernel_launch(mul_mat_q_few<type, ncg, nmt, has_ids, fp4>, params,
+         (const char *) src0->data, src1_q, y_scale, x_scale, dst->data,
+         nunits, (int) ne01, (int) ne1, (int64_t) nb01, (int) (nb1/ts_dst),
+@@ -1353,6 +1540,14 @@ static int mmq_few_ncg(const int64_t ncols) {
+ // With 2 column groups, 32-row tiles halve the src1 loads per src0 byte. With 3 column groups they spill registers.
+ // With 4-bit src1 (fp4) there are few src1 loads per unit and the 32-row tiles are slower.
+ static int mmq_few_nmt(const ggml_type type, const int ncg, const int64_t nrows_x, const bool fp4) {
++    if ((type == GGML_TYPE_Q4_K || type == GGML_TYPE_Q5_K) && ncg == 2 && !fp4 &&
++            std::getenv("GGML_CUDA_COURSE_MMQ_NMT1") != nullptr) {
++        return 1;
++    }
++    if (type == GGML_TYPE_Q6_K && ncg == 2 && !fp4 &&
++            std::getenv("GGML_CUDA_COURSE_MMQ_Q6K_TALL") != nullptr) {
++        return 2;
++    }
+     const int nsm = ggml_cuda_info().devices[ggml_cuda_get_device()].nsm;
+     return mmq_few_tall_supported(type) && !fp4 && ncg == 2 && nrows_x >= int64_t(nsm)*2*MMQ_FEW_NROWS ? 2 : 1;
+ }
+@@ -1360,10 +1555,12 @@ static int mmq_few_nmt(const ggml_type type, const int ncg, const int64_t nrows_
+ template <ggml_type type, bool fp4>
+ static void launch_mul_mat_q_few_tall(const ggml_tensor * src0, const ggml_tensor * src1, ggml_tensor * dst,
+         const int4 * src1_q, const float * y_scale, const float * x_scale, cudaStream_t stream) {
+-    if constexpr (mmq_few_tall_supported(type) && !fp4) {
+-        if (mmq_few_nmt(type, 2, src0->ne[1], fp4) == 2) {
+-            launch_mul_mat_q_few<type, 2, 2, false, fp4>(src0, src1, dst, src1_q, y_scale, x_scale, stream);
+-            return;
++    if constexpr (!fp4) {
++        if constexpr (mmq_few_tall_supported(type) || type == GGML_TYPE_Q6_K) {
++            if (mmq_few_nmt(type, 2, src0->ne[1], fp4) == 2) {
++                launch_mul_mat_q_few<type, 2, 2, false, fp4>(src0, src1, dst, src1_q, y_scale, x_scale, stream);
++                return;
++            }
+         }
+     }
+     launch_mul_mat_q_few<type, 2, 1, false, fp4>(src0, src1, dst, src1_q, y_scale, x_scale, stream);
+@@ -1614,6 +1811,41 @@ void ggml_cuda_mul_mat_q_few(ggml_backend_cuda_context & ctx, const ggml_tensor
+     }
+ }
+ 
++void ggml_cuda_mul_mat_q_few_gate_up(ggml_backend_cuda_context & ctx, const ggml_tensor * src0, const ggml_tensor * src1, ggml_tensor * dst,
++        const ggml_cuda_mm_fusion_args_host * fusion) {
++    GGML_TENSOR_BINARY_OP_LOCALS;
++
++    GGML_ASSERT(src0->type == GGML_TYPE_Q4_K);
++    GGML_ASSERT(fusion && fusion->gate && fusion->gate->type == GGML_TYPE_Q4_K);
++    GGML_ASSERT(!fusion->x_bias && !fusion->gate_bias);
++    GGML_ASSERT(src1->type == GGML_TYPE_F32 || src1->type == GGML_TYPE_BF16);
++    GGML_ASSERT(dst->type == GGML_TYPE_F32);
++    GGML_ASSERT(ne00 % QK_K == 0);
++    GGML_ASSERT(ne02 == 1 && ne03 == 1 && ne12 == 1 && ne13 == 1);
++    GGML_ASSERT(ne1 == ne11 && ne0 == ne01);
++
++    cudaStream_t stream = ctx.stream();
++
++    const int nunits = ne00 / QK_K;
++    const int ncg = 2;
++    const int warp_size = ggml_cuda_info().devices[ctx.device].warp_size;
++    GGML_ASSERT(warp_size == WARP_SIZE);
++
++    ggml_cuda_pool_alloc<int4> src1_q(ctx.pool(), int64_t(nunits)*ncg*MMQ_FEW_Q8_1_INT4);
++    quantize_mmq_few_q8_1_cuda(src1->data, src1->type, src1_q.get(), mmq_few_ds_layout(GGML_TYPE_Q4_K), false,
++        ne10, nb11/nb10, nb12/nb10, nb13/nb10, ne11, ne12, ne13, stream);
++
++    const int nbytes_shared = 2 * mmq_few_nbytes_shared(GGML_TYPE_Q4_K, ncg, 1, false);
++    CUDA_SET_SHARED_MEMORY_LIMIT((mul_mat_q_few_gate_up_q4k), nbytes_shared);
++
++    const dim3 block_nums((ne01 + MMQ_FEW_NROWS - 1) / MMQ_FEW_NROWS, 1, 1);
++    const dim3 block_dims(warp_size, MMQ_FEW_NWARPS, 1);
++    const ggml_cuda_kernel_launch_params params(block_nums, block_dims, nbytes_shared, stream);
++    ggml_cuda_kernel_launch(mul_mat_q_few_gate_up_q4k, params,
++        (const char *) src0->data, (const char *) fusion->gate->data, src1_q.get(), dst->data,
++        nunits, (int) ne01, (int) ne1, (int64_t) nb01, (int) (nb1 / sizeof(float)));
++}
++
+ // Min. number of src1 columns (MUL_MAT_ID: tokens) for the few-row MMQ, 0 if it is not used for this type, GPU and row length.
+ // fp4: NVFP4 with 4-bit src1 (only when requested, see mmq_few_use_fp4).
+ static int ggml_cuda_mmq_few_min_ncols(const ggml_type type, const int cc, const int64_t ne00, const bool has_ids, const bool fp4) {
+@@ -1730,6 +1962,72 @@ bool ggml_cuda_should_use_mmq_few(const ggml_tensor * src0, const ggml_tensor *
+     return ggml_cuda_is_aligned(src0, x_alignment) && ggml_cuda_is_aligned(src1, 16);
+ }
+ 
++bool ggml_cuda_should_fuse_mul_mat_q_few(const ggml_tensor * up, const ggml_tensor * gate, const ggml_tensor * glu) {
++    static const bool enabled = std::getenv("GGML_CUDA_COURSE_FUSE_GATE_UP") != nullptr;
++    if (!enabled || !up || !gate || !glu) {
++        return false;
++    }
++    if (up->op != GGML_OP_MUL_MAT || gate->op != GGML_OP_MUL_MAT || glu->op != GGML_OP_GLU) {
++        return false;
++    }
++    if (ggml_get_glu_op(glu) != GGML_GLU_OP_SWIGLU || ggml_get_op_params_i32(glu, 1)) {
++        return false;
++    }
++    if (glu->src[0] != gate || glu->src[1] != up) {
++        return false;
++    }
++    if (ggml_get_op_params_i32(up, 1) != GGML_HINT_NONE || ggml_get_op_params_i32(gate, 1) != GGML_HINT_NONE ||
++            ggml_get_src_scale(up, 0) || ggml_get_src_scale(up, 1) ||
++            ggml_get_src_scale(gate, 0) || ggml_get_src_scale(gate, 1) ||
++            ggml_prec_get_src(up, 1) != GGML_PREC_UNDEFINED || ggml_prec_get_src(gate, 1) != GGML_PREC_UNDEFINED) {
++        return false;
++    }
++    const auto safe_weight = [](const ggml_tensor * weight) {
++        return weight->op == GGML_OP_NONE && ggml_is_contiguous(weight) && weight->buffer &&
++            !(ggml_backend_buffer_get_usage(weight->buffer) == GGML_BACKEND_BUFFER_USAGE_COMPUTE && weight->view_src &&
++              ggml_nbytes(weight) != ggml_backend_buffer_get_alloc_size(weight->buffer, weight));
++    };
++    if (!safe_weight(up->src[0]) || !safe_weight(gate->src[0]) || !ggml_is_contiguous(glu)) {
++        return false;
++    }
++    if (up->src[0]->type != GGML_TYPE_Q4_K || gate->src[0]->type != GGML_TYPE_Q4_K) {
++        return false;
++    }
++    if (up->type != GGML_TYPE_F32 || gate->type != GGML_TYPE_F32 || glu->type != GGML_TYPE_F32) {
++        return false;
++    }
++    if (up->src[1] != gate->src[1]) {
++        return false;
++    }
++    if (!ggml_are_same_shape(up, gate) || !ggml_are_same_shape(up, glu)) {
++        return false;
++    }
++    if (up->ne[2] != 1 || up->ne[3] != 1 || up->src[0]->ne[2] != 1 || up->src[0]->ne[3] != 1 ||
++            up->src[1]->ne[2] != 1 || up->src[1]->ne[3] != 1) {
++        return false;
++    }
++    if (!ggml_are_same_stride(up->src[0], gate->src[0])) {
++        return false;
++    }
++    if (up->src[0]->nb[1] % 16 != 0) {
++        return false;
++    }
++
++    const ggml_type type = GGML_TYPE_Q4_K;
++    const int cc = ggml_cuda_info().devices[ggml_cuda_get_device()].cc;
++    // The course kernel is validated on Ada. Hopper and later retain the PDL-aware path.
++    if (cc != GGML_CUDA_CC_ADA_LOVELACE ||
++            !ggml_cuda_should_use_mmq_few(up->src[0], up->src[1], nullptr, up, cc) ||
++            !ggml_cuda_should_use_mmq_few(gate->src[0], gate->src[1], nullptr, gate, cc)) {
++        return false;
++    }
++    const int ncg = mmq_few_ncg(up->src[1]->ne[1]);
++    if (ncg != 2 || mmq_few_nmt(type, ncg, up->src[0]->ne[1], false) != 1) {
++        return false;
++    }
++    return true;
++}
++
+ #else // !defined(GGML_USE_MUSA)
+ 
+ void ggml_cuda_mul_mat_q_few(ggml_backend_cuda_context & ctx, const ggml_tensor * src0, const ggml_tensor * src1, const ggml_tensor * ids, ggml_tensor * dst,
+@@ -1743,4 +2041,15 @@ bool ggml_cuda_should_use_mmq_few(const ggml_tensor * src0, const ggml_tensor *
+     return false;
+ }
+ 
++bool ggml_cuda_should_fuse_mul_mat_q_few(const ggml_tensor * up, const ggml_tensor * gate, const ggml_tensor * glu) {
++    GGML_UNUSED_VARS(up, gate, glu);
++    return false;
++}
++
++void ggml_cuda_mul_mat_q_few_gate_up(ggml_backend_cuda_context & ctx, const ggml_tensor * src0, const ggml_tensor * src1, ggml_tensor * dst,
++        const ggml_cuda_mm_fusion_args_host * fusion) {
++    GGML_UNUSED_VARS(ctx, src0, src1, dst, fusion);
++    GGML_ABORT("few-row MMQ gate/up fusion is not supported on MUSA");
++}
++
+ #endif // !defined(GGML_USE_MUSA)
+diff --git a/ggml/src/ggml-cuda/mmq-few.cuh b/ggml/src/ggml-cuda/mmq-few.cuh
+index c8c9a9a97..b22ea6001 100644
+--- a/ggml/src/ggml-cuda/mmq-few.cuh
++++ b/ggml/src/ggml-cuda/mmq-few.cuh
+@@ -10,3 +10,9 @@ bool ggml_cuda_should_use_mmq_few(const ggml_tensor * src0, const ggml_tensor *
+ // fusion: only the scalar weight scale of an NVFP4 or F8_E4M3 src0 (x_scale) and the requested src1 precision of the MUL_MAT, applied in the write-back.
+ void ggml_cuda_mul_mat_q_few(ggml_backend_cuda_context & ctx, const ggml_tensor * src0, const ggml_tensor * src1, const ggml_tensor * ids, ggml_tensor * dst,
+         const ggml_cuda_mm_fusion_args_host * fusion = nullptr);
++
++// Fused gate/up + SwiGLU for the small-batch Q4_K path. src0 is the up weight,
++// fusion->gate is the gate weight, and dst is the GLU output.
++bool ggml_cuda_should_fuse_mul_mat_q_few(const ggml_tensor * up, const ggml_tensor * gate, const ggml_tensor * glu);
++void ggml_cuda_mul_mat_q_few_gate_up(ggml_backend_cuda_context & ctx, const ggml_tensor * src0, const ggml_tensor * src1, ggml_tensor * dst,
++        const ggml_cuda_mm_fusion_args_host * fusion);
+diff --git a/ggml/src/ggml-cuda/mmvq.cu b/ggml/src/ggml-cuda/mmvq.cu
+index e27db826d..05cb8e09a 100644
+--- a/ggml/src/ggml-cuda/mmvq.cu
++++ b/ggml/src/ggml-cuda/mmvq.cu
+@@ -5,6 +5,8 @@
+ #include "common-fastdiv.cuh"
+ #include "common-math.cuh"
+ #include "mmvq.cuh"
++
++#include <cstdlib>
+ #include "convert.cuh"
+ #include "quantize.cuh"
+ #include "fusion.cuh"
+@@ -758,7 +760,7 @@ static constexpr __host__ __device__ int calc_rows_per_block(ggml_type type, int
+ }
+ 
+ // The type of dst is a runtime value: as a template parameter it would double the number of compiled kernels.
+-template <ggml_type type, int ncols_dst, bool has_fusion, bool small_k = false, bool halve_iters = false>
++template <ggml_type type, int ncols_dst, bool has_fusion, bool small_k = false, bool halve_iters = false, bool reuse_q4_k = false>
+ __launch_bounds__(calc_nwarps(type, ncols_dst, get_device_table_id(), small_k, halve_iters)*ggml_cuda_get_physical_warp_size(), 1)
+ static __global__ void mul_mat_vec_q(
+         const void * vx_ptr, const void * vy_ptr, const int32_t * ids_ptr, const ggml_cuda_mm_fusion_args_device fusion, void * dst_ptr,
+@@ -941,6 +943,17 @@ static __global__ void mul_mat_vec_q(
+ 
+ #pragma unroll
+         for (int j = 0; j < ncols_dst; ++j) {
++            if constexpr (reuse_q4_k) {
++                static_assert(type == GGML_TYPE_Q4_K && ncols_dst == 1 && has_fusion);
++                const auto a = load_q4_k_mmvq_activation(&y[kby], kqs);
++#pragma unroll
++                for (int i = 0; i < rows_per_cuda_block; ++i) {
++                    const int kx = kbx_offset + i*stride_row_x + kbx;
++                    tmp[j][i] += vec_dot_q4_k_mmvq_loaded((const block_q4_K *) vx + kx, kqs, a);
++                    tmp_gate[j][i] += vec_dot_q4_k_mmvq_loaded((const block_q4_K *) vgate + kx, kqs, a);
++                }
++                continue;
++            }
+ #pragma unroll
+             for (int i = 0; i < rows_per_cuda_block; ++i) {
+                 tmp[j][i] += vec_dot_q_cuda(
+@@ -1255,6 +1268,20 @@ static void mul_mat_vec_q_switch_fusion(
+     if constexpr (c_ncols_dst == 1) {
+         if (has_fusion) {
+             const ggml_cuda_kernel_launch_params launch_params = ggml_cuda_kernel_launch_params(block_nums, block_dims, nbytes_shared, stream);
++            if constexpr (type == GGML_TYPE_Q4_K) {
++                static const bool reuse = [] {
++                    const char * value = std::getenv("GGML_CUDA_Q4K_REUSE");
++                    return value && value[0] == '1' && value[1] == '\0';
++                }();
++                const auto & info = ggml_cuda_info().devices[ggml_cuda_get_device()];
++                if (reuse && fusion.gate && !ids && info.cc == GGML_CUDA_CC_ADA_LOVELACE) {
++                    ggml_cuda_kernel_launch(mul_mat_vec_q<type, c_ncols_dst, true, small_k, halve_iters, true>, launch_params,
++                         vx, vy, ids, fusion, dst, type_dst, ncols_x, nchannels_y, stride_row_x, stride_col_y, stride_col_dst,
++                         channel_ratio, stride_channel_x, stride_channel_y, stride_channel_dst,
++                         sample_ratio, stride_sample_x, stride_sample_y, stride_sample_dst, ids_stride);
++                    return;
++                }
++            }
+             ggml_cuda_kernel_launch(mul_mat_vec_q<type, c_ncols_dst, true, small_k, halve_iters>, launch_params,
+                  vx, vy, ids, fusion, dst, type_dst, ncols_x, nchannels_y, stride_row_x, stride_col_y, stride_col_dst,
+                  channel_ratio, stride_channel_x, stride_channel_y, stride_channel_dst,
+diff --git a/ggml/src/ggml-cuda/topk-moe.cu b/ggml/src/ggml-cuda/topk-moe.cu
+index 79c3e5944..34b8bb6b3 100644
+--- a/ggml/src/ggml-cuda/topk-moe.cu
++++ b/ggml/src/ggml-cuda/topk-moe.cu
+@@ -358,6 +358,95 @@ __global__ void topk_moe_cuda(const float *         logits,
+     }
+ }
+ 
++// Same strict comparisons and padding order as the reference CUDA argsort.
++static __device__ __forceinline__ bool granite_40_sort_swap(float a, int id_a, float b, int id_b, bool descending) {
++    constexpr int experts = 40;
++    if (descending) {
++        return id_a >= experts || (id_b < experts && a < b);
++    }
++    return id_b >= experts || (id_a < experts && a > b);
++}
++
++// Each lane owns the same two positions as the two reference softmax warps.
++// Compare the two halves in registers for stride 32 and exchange values
++// between lanes for smaller strides, preserving the bitonic network.
++static __global__ void topk_moe_softmax_40(const float * logits, float * weights, int32_t * ids,
++                                          int used, float clamp_val, float scale_val, float scale_bias,
++                                          topk_moe_config config) {
++    constexpr int experts = 40;
++    constexpr int warp_size = 32;
++    constexpr int padded = 2 * warp_size;
++    const int row = blockIdx.x;
++    const int lane = threadIdx.x;
++
++    ggml_cuda_pdl_sync();
++    float lo = logits[row * experts + lane];
++    float hi = lane + warp_size < experts ? logits[row * experts + lane + warp_size] : -INFINITY;
++    const float max_val = max(warp_reduce_max<warp_size>(lo), warp_reduce_max<warp_size>(hi));
++
++    lo = expf(lo - max_val);
++    hi = lane + warp_size < experts ? expf(hi - max_val) : 0.0f;
++    const float sum = warp_reduce_sum<warp_size>(lo) + warp_reduce_sum<warp_size>(hi);
++    const float inv_sum = 1.0f / sum;
++    lo *= inv_sum;
++    hi *= inv_sum;
++
++    int lo_id = lane;
++    int hi_id = lane + warp_size;
++    for (int k = 2; k <= padded; k *= 2) {
++        for (int j = k / 2; j > 0; j /= 2) {
++            if (j == warp_size) {
++                if (granite_40_sort_swap(lo, lo_id, hi, hi_id, true)) {
++                    const float saved_lo = lo;
++                    const int saved_lo_id = lo_id;
++                    lo = hi;
++                    lo_id = hi_id;
++                    hi = saved_lo;
++                    hi_id = saved_lo_id;
++                }
++                continue;
++            }
++
++            const bool lower = (lane & j) == 0;
++            const float lo_peer = ggml_cuda_shfl_xor(lo, j, warp_size);
++            const int lo_peer_id = ggml_cuda_shfl_xor(lo_id, j, warp_size);
++            const bool lo_desc = (lane & k) == 0;
++            const bool swap_lo = lower
++                ? granite_40_sort_swap(lo, lo_id, lo_peer, lo_peer_id, lo_desc)
++                : granite_40_sort_swap(lo_peer, lo_peer_id, lo, lo_id, lo_desc);
++            if (swap_lo) {
++                lo = lo_peer;
++                lo_id = lo_peer_id;
++            }
++
++            const float hi_peer = ggml_cuda_shfl_xor(hi, j, warp_size);
++            const int hi_peer_id = ggml_cuda_shfl_xor(hi_id, j, warp_size);
++            const bool hi_desc = ((lane + warp_size) & k) == 0;
++            const bool swap_hi = lower
++                ? granite_40_sort_swap(hi, hi_id, hi_peer, hi_peer_id, hi_desc)
++                : granite_40_sort_swap(hi_peer, hi_peer_id, hi, hi_id, hi_desc);
++            if (swap_hi) {
++                hi = hi_peer;
++                hi_id = hi_peer_id;
++            }
++        }
++    }
++
++    // The reference short-row sum adds the eight sorted weights consecutively.
++    float selected_sum = 0.0f;
++    if (config.with_norm) {
++        for (int i = 0; i < used; ++i) {
++            selected_sum += ggml_cuda_shfl(lo, i, warp_size);
++        }
++    }
++    if (lane < used) {
++        ids[row * experts + lane] = lo_id;
++        const float weight = config.with_norm ? lo / (max(selected_sum, clamp_val) + config.norm_bias) : lo;
++        weights[row * used + lane] = scale_val * weight + scale_bias;
++    }
++    ggml_cuda_pdl_lc();
++}
++
+ template<bool has_bias>
+ static void launch_topk_moe_cuda(ggml_backend_cuda_context & ctx,
+                                  const float *               logits,
+@@ -483,6 +572,15 @@ void ggml_cuda_op_topk_moe(ggml_backend_cuda_context &     ctx,
+     config.n_group_used      = args.n_group_used;
+     config.norm_bias         = norm_bias;
+ 
++    if (n_experts == 40) {
++        GGML_ASSERT(n_expert_used <= 8 && !bias && args.n_groups == 0);
++        const float scale_bias = scale ? ggml_get_op_params_f32(scale, 1) : 0.0f;
++        const ggml_cuda_kernel_launch_params launch_params(dim3(n_rows), dim3(32), 0, ctx.stream());
++        ggml_cuda_kernel_launch(topk_moe_softmax_40, launch_params, logits_d, weights_d, ids_d,
++                               n_expert_used, clamp_val, scale_val, scale_bias, config);
++        return;
++    }
++
+     if (bias) {
+         launch_topk_moe_cuda<true>(ctx, logits_d, weights_d, ids_d, bias_d, n_rows, n_experts, n_expert_used, clamp_val,
+                              scale_val, config);
+@@ -495,11 +593,13 @@ void ggml_cuda_op_topk_moe(ggml_backend_cuda_context &     ctx,
+ bool ggml_cuda_should_use_topk_moe(const ggml_tensor * gating_op,
+                                    const ggml_tensor * weights,
+                                    const ggml_tensor * logits,
+-                                   const ggml_tensor * ids) {
++                                   const ggml_tensor * ids,
++                                   const ggml_cuda_topk_moe_args & args) {
+     // must match an instantiation of launch_topk_moe_cuda: a power of 2 up to 512,
+     // or one of the non-power-of-2 expert counts of supported models
+     const int n_expert = ids->nb[1] / ids->nb[0];
+-    if (((n_expert & (n_expert - 1)) != 0 || n_expert > 512) && n_expert != 288 && n_expert != 384 && n_expert != 576) {
++    if (((n_expert & (n_expert - 1)) != 0 || n_expert > 512) &&
++            n_expert != 40 && n_expert != 288 && n_expert != 384 && n_expert != 576) {
+         return false;
+     }
+ 
+@@ -540,5 +640,11 @@ bool ggml_cuda_should_use_topk_moe(const ggml_tensor * gating_op,
+         }
+     }
+ 
++    if (n_expert == 40) {
++        return args.softmax && !args.delayed_softmax && !args.prob_bias &&
++            args.n_groups == 0 && weights->ne[1] <= 8 &&
++            ggml_cuda_info().devices[ggml_cuda_get_device()].warp_size == 32;
++    }
++
+     return true;
+ }
+diff --git a/ggml/src/ggml-cuda/topk-moe.cuh b/ggml/src/ggml-cuda/topk-moe.cuh
+index 9504406b0..a56eb5ea2 100644
+--- a/ggml/src/ggml-cuda/topk-moe.cuh
++++ b/ggml/src/ggml-cuda/topk-moe.cuh
+@@ -31,4 +31,5 @@ void ggml_cuda_op_topk_moe(ggml_backend_cuda_context &     ctx,
+ bool ggml_cuda_should_use_topk_moe(const ggml_tensor * gating_op,
+                                    const ggml_tensor * weights,
+                                    const ggml_tensor * logits,
+-                                   const ggml_tensor * ids);
++                                   const ggml_tensor * ids,
++                                   const ggml_cuda_topk_moe_args & args);
+diff --git a/ggml/src/ggml-cuda/vecdotq.cuh b/ggml/src/ggml-cuda/vecdotq.cuh
+index ea594861c..ac0eb5b92 100644
+--- a/ggml/src/ggml-cuda/vecdotq.cuh
++++ b/ggml/src/ggml-cuda/vecdotq.cuh
+@@ -971,23 +971,32 @@ static __device__ __forceinline__ float vec_dot_q3_K_q8_1(
+     return vec_dot_q3_K_q8_1_impl_mmvq(vl, vh, u, scales, d, d8);
+ }
+ 
+-static __device__ __forceinline__ float vec_dot_q4_K_q8_1(
+-    const void * __restrict__ vbq, const block_q8_1 * __restrict__ bq8_1, const int & kbx, const int & iqs) {
+-
+-    const block_q4_K * bq4_K = (const block_q4_K *) vbq + kbx;
+-
+-    int    v[2];
+-    int    u[2*QR4_K];
++// Reuse a lane's quantized activation and scales across fused Q4_K dot products.
++struct q4_k_mmvq_activation {
++    int u[2*QR4_K];
+     float d8[QR4_K];
++};
+ 
+-    // iqs is in 0,2..30. bq8_offset = iqs/4 -> bq8_offset = 0, 2, 4, 6
++static __device__ __forceinline__ q4_k_mmvq_activation load_q4_k_mmvq_activation(
++        const block_q8_1 * bq8_1, const int iqs) {
++    q4_k_mmvq_activation a;
+     const int bq8_offset = QR4_K * ((iqs/2) / (QI8_1/2));
++    for (int i = 0; i < QR4_K; ++i) {
++        const block_q8_1 * bq8i = bq8_1 + bq8_offset + i;
++        a.d8[i] = __low2float(bq8i->ds);
+ 
+-    // iqs = 0....3 -> bq8_offset = 0, want q4_offset = 0, 4, 8, 12
+-    // iqs = 4....7 -> bq8_offset = 2, want q4_offset = 32, 36, 40, 44
+-    // iqs = 8...11 -> bq8_offset = 4, want q4_offset = 64, 68, 72, 76
+-    // iqs = 12..15 -> bq8_offset = 6, want q4_offset = 96, 100, 104, 108
++        const int * q8 = (const int *)bq8i->qs + ((iqs/2)%4);
++        a.u[2*i+0] = q8[0];
++        a.u[2*i+1] = q8[4];
++    }
+ 
++    return a;
++}
++
++static __device__ __forceinline__ float vec_dot_q4_k_mmvq_loaded(
++        const block_q4_K * bq4_K, const int iqs, const q4_k_mmvq_activation & a) {
++    int v[2];
++    const int bq8_offset = QR4_K * ((iqs/2) / (QI8_1/2));
+     const int * q4 = (const int *)(bq4_K->qs + 16 * bq8_offset + 4 * ((iqs/2)%4));
+     v[0] = q4[0];
+     v[1] = q4[4];
+@@ -1009,16 +1018,12 @@ static __device__ __forceinline__ float vec_dot_q4_K_q8_1(
+     const uint8_t * sc = (const uint8_t *)aux;
+     const uint8_t * m  = sc + 2;
+ 
+-    for (int i = 0; i < QR4_K; ++i) {
+-        const block_q8_1 * bq8i = bq8_1 + bq8_offset + i;
+-        d8[i] = __low2float(bq8i->ds);
+-
+-        const int * q8 = (const int *)bq8i->qs + ((iqs/2)%4);
+-        u[2*i+0] = q8[0];
+-        u[2*i+1] = q8[4];
+-    }
++    return vec_dot_q4_K_q8_1_impl_vmmq(v, a.u, sc, m, bq4_K->dm, a.d8);
++}
+ 
+-    return vec_dot_q4_K_q8_1_impl_vmmq(v, u, sc, m, bq4_K->dm, d8);
++static __device__ __forceinline__ float vec_dot_q4_K_q8_1(
++        const void * __restrict__ vbq, const block_q8_1 * __restrict__ bq8_1, const int & kbx, const int & iqs) {
++    return vec_dot_q4_k_mmvq_loaded((const block_q4_K *) vbq + kbx, iqs, load_q4_k_mmvq_activation(bq8_1, iqs));
+ }
+ 
+ static __device__ __forceinline__ float vec_dot_q5_K_q8_1(
+diff --git a/src/llama-context.cpp b/src/llama-context.cpp
+index c556c7f4c..411fd0172 100644
+--- a/src/llama-context.cpp
++++ b/src/llama-context.cpp
+@@ -2769,11 +2769,19 @@ int llama_context::decode(const llama_batch_ext & batch_inp) {
+             embd_batch_idxs.insert(embd_batch_idxs.end(), batch_idxs.begin(), batch_idxs.end());
+         }
+ 
+-        if (has_samplers) {
++        if (has_samplers && n_outputs > 0) {
+             const auto stride = n_vocab;
+ 
+             // async copy the sampling data from the backend to the host
+-            copy_tensor_async_rows(res->t_sampled,        sampling.sampled,    1,      n_outputs_prev, sched.get());
++            if (n_outputs > 1 && res->t_sampled.size() == 1 && res->t_sampled[0] &&
++                    ggml_nelements(res->t_sampled[0]) == n_outputs) {
++                auto * ids = res->t_sampled[0];
++                GGML_ASSERT((size_t) (n_outputs_prev + n_outputs) <= sampling.sampled.size);
++                auto * backend = ggml_backend_sched_get_tensor_backend(sched.get(), ids);
++                ggml_backend_tensor_get_async(backend, ids, sampling.sampled.data + n_outputs_prev, 0, ggml_nbytes(ids));
++            } else {
++                copy_tensor_async_rows(res->t_sampled, sampling.sampled, 1, n_outputs_prev, sched.get());
++            }
+             copy_tensor_async_rows(res->t_sampled_logits, sampling.logits,     stride, n_outputs_prev, sched.get(), &sampling.logits_count);
+             copy_tensor_async_rows(res->t_sampled_probs,  sampling.probs,      stride, n_outputs_prev, sched.get(), &sampling.probs_count);
+             copy_tensor_async_rows(res->t_candidates,     sampling.candidates, stride, n_outputs_prev, sched.get(), &sampling.candidates_count);
+diff --git a/src/llama-graph.cpp b/src/llama-graph.cpp
+index cb3c92960..214fee77d 100644
+--- a/src/llama-graph.cpp
++++ b/src/llama-graph.cpp
+@@ -22,6 +22,7 @@
+ #include <algorithm>
+ #include <array>
+ #include <cstring>
++#include <cstdlib>
+ #include <numeric>
+ #include <random>
+ #include <sstream>
+@@ -4810,6 +4811,20 @@ void llm_graph_context::build_sampling() const {
+     // res->t_logits will contain logits for all tokens that want the logits calculated (logits=1 or output=1)
+     GGML_ASSERT(res->t_logits != nullptr && "missing t_logits tensor");
+ 
++    // A stateless greedy sampler can reduce all active logits rows in a single node.
++    static const bool batch_greedy = std::getenv("LLAMA_COURSE_BATCH_GREEDY") != nullptr;
++    if (batch_greedy && n_rows > 0 && res->t_logits->ne[1] == n_rows &&
++            samplers.size() == 1 && sampling_rows.size() == 1 &&
++            sampling_rows.begin()->first == samplers.begin()->first &&
++            llama_sampler_is_pure_greedy(samplers.begin()->second)) {
++        auto * ids = ggml_argmax(ctx0, res->t_logits);
++        ggml_set_name(ids, "batch_greedy_argmax");
++        ggml_build_forward_expand(gf, ids);
++        res->t_sampling_all.push_back(ids);
++        res->t_sampled.assign(1, ids);
++        return;
++    }
++
+     // the padding row gives the chains without a row of the ubatch a valid input, even with no output at all
+     ggml_tensor * logits_t = ggml_pad(ctx0, res->t_logits, 0, 1, 0, 0);
+ 
+diff --git a/src/llama-sampler.cpp b/src/llama-sampler.cpp
+index d8cd441a5..7820e6605 100644
+--- a/src/llama-sampler.cpp
++++ b/src/llama-sampler.cpp
+@@ -330,6 +330,16 @@ static void llama_sampler_top_k_impl(llama_token_data_array * cur_p, int32_t k)
+ 
+     k = std::min(k, (int) cur_p->size);
+ 
++    // Match greedy's first-maximum tie rule before discarding the other logits.
++    if (k == 1 && !cur_p->sorted) {
++        const auto * const best = std::max_element(cur_p->data, cur_p->data + cur_p->size,
++            [](const llama_token_data & a, const llama_token_data & b) { return a.logit < b.logit; });
++        cur_p->data[0] = *best;
++        cur_p->size = 1;
++        cur_p->sorted = true;
++        return;
++    }
++
+     // Sort scores in descending order
+     if (!cur_p->sorted) {
+         llama_token_data_array_partial_sort_inplace(cur_p, k);
+@@ -1111,6 +1121,16 @@ static struct llama_sampler_i llama_sampler_greedy_i = {
+     /* .copy_state        = */ llama_sampler_backend_copy_state<llama_sampler_greedy>,
+ };
+ 
++bool llama_sampler_is_pure_greedy(llama_sampler * sampler) {
++    if (llama_sampler_chain_get(sampler, -1)) {
++        if (llama_sampler_chain_n(sampler) != 1) {
++            return false;
++        }
++        sampler = llama_sampler_chain_get(sampler, 0);
++    }
++    return sampler && sampler->iface == &llama_sampler_greedy_i;
++}
++
+ struct llama_sampler * llama_sampler_init_greedy() {
+     return llama_sampler_init(
+         /* .iface = */ &llama_sampler_greedy_i,
+diff --git a/src/llama-sampler.h b/src/llama-sampler.h
+index e5db2982b..67a8cafa4 100644
+--- a/src/llama-sampler.h
++++ b/src/llama-sampler.h
+@@ -37,6 +37,7 @@ struct llama_sampler_chain {
+ 
+ uint32_t llama_sampler_backend_n_nodes(const llama_sampler * sampler);
+ void llama_sampler_backend_begin(llama_sampler * sampler);
++bool llama_sampler_is_pure_greedy(llama_sampler * sampler);
+ 
+ struct llama_sampler * llama_sampler_init_dry_testing(
+         float   dry_multiplier,
+diff --git a/tests/CMakeLists.txt b/tests/CMakeLists.txt
+index 263e20b62..571437b2e 100644
+--- a/tests/CMakeLists.txt
++++ b/tests/CMakeLists.txt
+@@ -136,6 +136,14 @@ function(llama_build_and_test source)
+     set_property(TEST ${TEST_TARGET} PROPERTY LABELS ${LLAMA_TEST_LABEL})
+ endfunction()
+ 
++llama_build_and_test(test-spec-adaptive.cpp LABEL behavior)
++llama_build_and_test(test-course-greedy-tie.cpp LABEL behavior LINK llama)
++if (MSVC)
++    target_compile_options(test-spec-adaptive PRIVATE /UNDEBUG)
++else()
++    target_compile_options(test-spec-adaptive PRIVATE -UNDEBUG)
++endif()
++
+ # build test-tokenizer-0 target once and add many tests
+ llama_build(test-tokenizer-0.cpp)
+ 
+diff --git a/tests/test-spec-adaptive.cpp b/tests/test-spec-adaptive.cpp
+new file mode 100644
+index 000000000..d0b4513fd
+--- /dev/null
++++ b/tests/test-spec-adaptive.cpp
+@@ -0,0 +1,256 @@
++// Standalone unit test for common/spec-adaptive.h
++// Build: g++ -std=c++17 -O2 -Wall -Wextra tests/test-spec-adaptive.cpp -o test-spec-adaptive
++
++#include "../common/spec-adaptive.h"
++
++#include <cassert>
++#include <cstdio>
++#include <vector>
++
++static void test_levels_and_exploration() {
++    common_spec_adaptive_config cfg;
++    cfg.enabled = true;
++    cfg.k_min = 2;
++    cfg.k_max = 12;
++    cfg.k_step = 2;
++    cfg.window = 4;
++    cfg.initial = 4;
++    cfg.explore = 2;
++    cfg.reexplore = 16;
++    cfg.switch_streak = 2;
++    cfg.switch_margin = 0.05;
++
++    common_spec_adaptive c(cfg);
++    assert(c.champion() == 4);
++
++    std::vector<int32_t> seq;
++    for (int i = 0; i < 12; i++) {
++        auto ch = c.choose(15);
++        assert(ch.k > 0 && ch.k <= 15);
++        assert(ch.learn);
++        seq.push_back(ch.k);
++        // Make level 8 clearly the best (4 tokens per 10 ms vs 2 tokens per 10 ms).
++        const int32_t b = (ch.k == 8) ? 8 : 2;
++        c.observe(ch.k, b, 10.0, true);
++    }
++
++    // champion first, then the other levels in ascending order, twice each
++    const std::vector<int32_t> expect = {4, 4, 2, 2, 6, 6, 8, 8, 10, 10, 12, 12};
++    assert(seq == expect);
++    assert(!c.is_exploring());
++    assert(c.champion() == 8);
++
++    // the champion is selected after exploration
++    auto ch = c.choose(15);
++    assert(ch.k == 8);
++}
++
++static void test_switch_hysteresis() {
++    common_spec_adaptive_config cfg;
++    cfg.enabled = true;
++    cfg.k_min = 4;
++    cfg.k_max = 8;
++    cfg.k_step = 4;
++    cfg.window = 1;
++    cfg.initial = 4;
++    cfg.explore = 2;
++    cfg.reexplore = 100;
++    cfg.switch_streak = 2;
++    cfg.switch_margin = 0.05;
++
++    common_spec_adaptive c(cfg);
++
++    // exploration: 4 is better than 8
++    for (int i = 0; i < 2; i++) {
++        auto ch = c.choose(15);
++        assert(ch.k == 4);
++        c.observe(4, 4, 10.0, true); // 400 tk/s
++    }
++    for (int i = 0; i < 2; i++) {
++        auto ch = c.choose(15);
++        assert(ch.k == 8);
++        c.observe(8, 2, 10.0, true); // 200 tk/s
++    }
++    assert(!c.is_exploring());
++    assert(c.champion() == 4);
++
++    // 8 leads 4 by >5%, but only one consecutive observation: no switch yet
++    c.observe(8, 8, 19.0, true); // ~421 tk/s
++    assert(c.champion() == 4);
++    c.observe(8, 8, 19.0, true);
++    assert(c.champion() == 8);
++}
++
++static void test_cap_and_invalid() {
++    common_spec_adaptive_config cfg;
++    cfg.enabled = true;
++    cfg.k_min = 2;
++    cfg.k_max = 12;
++    cfg.k_step = 2;
++    cfg.explore = 2;
++
++    common_spec_adaptive c(cfg);
++
++    // queued level 4 does not fit into cap 3 -> run 2, but do not learn it
++    auto ch = c.choose(3);
++    assert(ch.k == 2);
++    assert(ch.constrained);
++    assert(!ch.learn);
++
++    // cap 0 -> no draft
++    ch = c.choose(0);
++    assert(ch.k <= 0);
++    assert(ch.constrained);
++
++    // invalid observations are ignored
++    c.observe(4, 0, 10.0, true);
++    c.observe(4, 4, 0.0, true);
++    c.observe(4, 4, -1.0, true);
++    c.observe(4, 4, 10.0, false);
++    assert(c.n_valid(4) == 0);
++
++    // unknown level is ignored
++    c.observe(3, 4, 10.0, true);
++}
++
++static void test_forced_reexplore_and_window() {
++    common_spec_adaptive_config cfg;
++    cfg.enabled = true;
++    cfg.k_min = 4;
++    cfg.k_max = 8;
++    cfg.k_step = 4;
++    cfg.window = 2;
++    cfg.initial = 4;
++    cfg.explore = 2;
++    cfg.reexplore = 4;
++    cfg.switch_streak = 2;
++    cfg.switch_margin = 0.05;
++
++    common_spec_adaptive c(cfg);
++
++    // levels: 4 and 8; exploration sequence: 4,4,8,8
++    for (int i = 0; i < 4; i++) {
++        auto ch = c.choose(15);
++        c.observe(ch.k, 4, 10.0, true);
++    }
++    assert(!c.is_exploring());
++
++    // 4 valid rounds done; the next choose is a forced re-exploration of the LRU level
++    auto forced = c.choose(15);
++    assert(forced.forced);
++    assert(forced.explore);
++    assert(forced.k == 4);
++    c.observe(forced.k, 4, 10.0, true);
++
++    // window keeps only the last two samples per level
++    const double s4 = c.score(4);
++    const double s8 = c.score(8);
++    assert(s4 > 0.0 && s8 > 0.0);
++
++    // reset restores the initial state
++    c.reset();
++    assert(c.champion() == 4);
++    assert(c.is_exploring());
++    assert(c.score(4) < 0.0);
++}
++
++static void test_accept_only_mode() {
++    common_spec_adaptive_config cfg;
++    cfg.enabled = true;
++    cfg.k_min = 4;
++    cfg.k_max = 8;
++    cfg.k_step = 4;
++    cfg.initial = 4;
++    cfg.explore = 2;
++    cfg.switch_streak = 2;
++    cfg.accept_only = true;
++
++    common_spec_adaptive c(cfg);
++    assert(c.champion() == 4);
++
++    auto ch = c.choose(15);
++    assert(ch.k == 4);
++    // full acceptance: B = K + 1
++    c.observe(4, 5, 10.0, true);
++    assert(c.champion() == 4);
++    c.observe(4, 5, 10.0, true);
++    assert(c.champion() == 8);
++
++    ch = c.choose(15);
++    assert(ch.k == 8);
++    // full rejection: B = 1
++    c.observe(8, 1, 10.0, true);
++    assert(c.champion() == 8);
++    c.observe(8, 1, 10.0, true);
++    assert(c.champion() == 4);
++}
++
++static void test_rejection_backoff() {
++    common_spec_adaptive_config cfg;
++    cfg.enabled = true;
++    cfg.backoff = true;
++    common_spec_adaptive c(cfg);
++
++    c.observe_acceptance(0);
++    c.observe_acceptance(0);
++    assert(c.choose(8).k > 0);
++    c.observe_acceptance(1); // breaks the rejection streak
++
++    for (int miss = 0; miss < 3; ++miss) {
++        assert(c.choose(8).k > 0);
++        c.observe_acceptance(0);
++    }
++
++    assert(c.choose(8).k == 0);
++    assert(c.choose(8).k == 0); // choosing alone does not use up the pause
++    const std::vector<int> spans = {8, 16, 32, 32};
++    for (size_t i = 0; i < spans.size(); ++i) {
++        for (int token = 0; token < spans[i]; ++token) {
++            assert(c.choose(8).k == 0);
++            c.on_plain_token();
++        }
++        assert(c.is_recovery_probe());
++        const auto probe = c.choose(8);
++        assert(probe.k == 1 && probe.forced && !probe.learn);
++        if (i + 1 < spans.size()) {
++            c.observe_acceptance(0);
++        }
++    }
++
++    c.observe_acceptance(1);
++    assert(!c.is_recovery_probe());
++    assert(c.choose(8).k >= cfg.k_min);
++    for (int miss = 0; miss < 3; ++miss) {
++        assert(c.choose(8).k > 0);
++        c.observe_acceptance(0);
++    }
++    for (int token = 0; token < 8; ++token) {
++        assert(c.choose(8).k == 0);
++        c.on_plain_token();
++    }
++    assert(c.is_recovery_probe());
++    assert(c.choose(8).k == 1);
++
++    c.observe_acceptance(0);
++    assert(c.choose(8).k == 0);
++    c.reset();
++    assert(c.choose(8).k > 0);
++
++    cfg.backoff = false;
++    c.reset(cfg);
++    for (int miss = 0; miss < 4; ++miss) {
++        c.observe_acceptance(0);
++        assert(c.choose(8).k > 0);
++    }
++}
++
++int main() {
++    test_levels_and_exploration();
++    test_switch_hysteresis();
++    test_cap_and_invalid();
++    test_forced_reexplore_and_window();
++    test_accept_only_mode();
++    test_rejection_backoff();
++    std::puts("spec-adaptive tests passed");
++    return 0;
++}
+diff --git a/tools/server/CMakeLists.txt b/tools/server/CMakeLists.txt
+index 055dab880..e3b92d70b 100644
+--- a/tools/server/CMakeLists.txt
++++ b/tools/server/CMakeLists.txt
+@@ -5,6 +5,8 @@ include_directories(${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_BINARY_DIR})
+ set(TARGET server-context)
+ 
+ add_library(${TARGET} STATIC
++    course-search.cpp
++    course-search.h
+     server-chat.cpp
+     server-chat.h
+     server-task.cpp
+@@ -40,6 +42,14 @@ target_include_directories(${TARGET} PRIVATE ${PROJECT_SOURCE_DIR})
+ target_link_libraries(${TARGET} PUBLIC llama-common mtmd ${CMAKE_THREAD_LIBS_INIT})
+ target_link_libraries(${TARGET} PRIVATE vendor::hash)
+ 
++option(LLAMA_COURSE_MPI "Enable MPI/OpenMP prompt search in llama-server" OFF)
++if (LLAMA_COURSE_MPI)
++    find_package(MPI REQUIRED COMPONENTS CXX)
++    find_package(OpenMP REQUIRED COMPONENTS CXX)
++    target_compile_definitions(${TARGET} PRIVATE LLAMA_COURSE_MPI)
++    target_link_libraries(${TARGET} PRIVATE MPI::MPI_CXX OpenMP::OpenMP_CXX)
++endif()
++
+ # llama-server-impl: server logic, reusable by app
+ 
+ set(TARGET llama-server-impl)
+diff --git a/tools/server/course-search.cpp b/tools/server/course-search.cpp
+new file mode 100644
+index 000000000..5cc3ad85f
+--- /dev/null
++++ b/tools/server/course-search.cpp
+@@ -0,0 +1,562 @@
++#include "course-search.h"
++
++#include <algorithm>
++#include <array>
++#include <chrono>
++#include <cstdint>
++#include <cstdio>
++#include <cstdlib>
++#include <limits>
++#include <string_view>
++#include <unordered_map>
++#include <unordered_set>
++
++#if defined(LLAMA_COURSE_MPI)
++#  include <mpi.h>
++#  include <omp.h>
++#endif
++
++namespace course_search {
++namespace {
++
++constexpr int max_suffix = 16;
++constexpr int min_suffix = 4;
++constexpr int max_draft = 15;
++constexpr int branches = max_draft + 1;
++constexpr int branch_radix = branches + 1;
++constexpr int query_words = 4 + max_suffix + max_draft;
++constexpr int result_words = 3 + 2 * branches;
++constexpr int tag_command = 201;
++constexpr int tag_prompt = 202;
++constexpr int tag_result = 203;
++constexpr int op_prompt = 1;
++constexpr int op_query = 2;
++constexpr int op_stop = 3;
++using clock_type = std::chrono::steady_clock;
++using query = std::array<int, query_words>;
++using reply = std::array<int, result_words>;
++using matches = std::array<match, branches>;
++
++enum class mode { off, serial, index, omp, mpi, hybrid, all_serial, overlap };
++
++struct search_state {
++    mode kind = mode::off;
++    int workers = 0;
++    int threads = 1;
++    int epoch = 0;
++    int round = 0;
++    bool pending = false;
++    bool delayed = false;
++    int words = 0;
++    int calls = 0;
++    int hits = 0;
++    int64_t bytes = 0;
++    int64_t waited_us = 0;
++    int64_t work_us = 0;
++    std::vector<llama_token> prompt;
++    std::unordered_map<llama_token, std::vector<int>> index;
++    query message;
++#if defined(LLAMA_COURSE_MPI)
++    bool filter_shards = false;
++    int64_t worker_queries = 0;
++    int empty_queries = 0;
++    int64_t filter_us = 0;
++    std::vector<std::unordered_set<uint64_t>> shard_suffixes;
++    std::vector<int> active_workers;
++    std::vector<reply> received;
++    std::vector<MPI_Request> requests;
++#endif
++};
++
++search_state state;
++
++int64_t elapsed_us(clock_type::time_point since) {
++    return std::chrono::duration_cast<std::chrono::microseconds>(clock_type::now() - since).count();
++}
++
++void merge(match & current, const match & other) {
++    if (other.length > current.length ||
++            (other.length == current.length && other.next > current.next)) {
++        current = other;
++    }
++}
++
++query make_query(const std::vector<llama_token> & history, const llama_token * extra, int n_extra,
++                 bool all_branches) {
++    query q{};
++    q[0] = op_query;
++    q[1] = state.epoch;
++    q[2] = ++state.round;
++    const int len = (int) std::min(history.size(), (size_t) max_suffix);
++    const int n_branch = all_branches ? n_extra + 1 : 1;
++    q[3] = len * branch_radix + n_branch;
++    std::copy(history.end() - len, history.end(), q.begin() + 4);
++    if (n_extra > 0) {
++        std::copy_n(extra, n_extra, q.begin() + 4 + len);
++    }
++    return q;
++}
++
++match compare(const int * suffix, int len, const llama_token * data, int pos, int offset) {
++    int n = 0;
++    while (n < max_suffix && n < len && n < pos && data[pos - 1 - n] == suffix[len - 1 - n]) {
++        ++n;
++    }
++    return n >= min_suffix ? match{n, offset + pos} : match{};
++}
++
++// The indexed baseline removes the linear scan over nonmatching final tokens.
++matches scan(const query & q, const std::vector<llama_token> & data, int first, int end,
++             int offset, int threads, const std::unordered_map<llama_token, std::vector<int>> * index) {
++    const int len = q[3] / branch_radix;
++    const int n = q[3] % branch_radix;
++    matches result{};
++    if (index) {
++        for (int i = 0; i < n; ++i) {
++            const int size = len + i;
++            if (size < min_suffix) {
++                continue;
++            }
++            auto it = index->find(q[3 + size]);
++            if (it != index->end()) {
++                for (int pos : it->second) {
++                    merge(result[i], compare(q.data() + 4, size, data.data(), pos, offset));
++                }
++            }
++        }
++        return result;
++    }
++
++    std::vector<matches> partial(threads);
++#if defined(LLAMA_COURSE_MPI)
++#   pragma omp parallel num_threads(threads) if(threads > 1)
++#endif
++    {
++#if defined(LLAMA_COURSE_MPI)
++        auto & best = partial[omp_get_thread_num()];
++#       pragma omp for schedule(static)
++#else
++        auto & best = partial.front();
++#endif
++        for (int pos = first; pos < end; ++pos) {
++            for (int i = 0; i < n; ++i) {
++                merge(best[i], compare(q.data() + 4, len + i, data.data(), pos, offset));
++            }
++        }
++    }
++    for (const auto & local : partial) {
++        for (int i = 0; i < n; ++i) {
++            merge(result[i], local[i]);
++        }
++    }
++    return result;
++}
++
++std::vector<llama_token> continuation(match m, llama_token anchor, int width) {
++    if (m.next < 0 || width <= 0 || state.prompt[m.next] != anchor) {
++        return {};
++    }
++    const auto first = state.prompt.begin() + m.next + 1;
++    const auto end = first + std::min<ptrdiff_t>(width, state.prompt.end() - first);
++    if (first != end) {
++        ++state.hits;
++    }
++    return {first, end};
++}
++
++#if defined(LLAMA_COURSE_MPI)
++uint64_t suffix_fingerprint(const llama_token * suffix) {
++    uint64_t fingerprint = 14695981039346656037ULL;
++    for (int i = 0; i < min_suffix; ++i) {
++        fingerprint = (fingerprint ^ static_cast<uint32_t>(suffix[i])) * 1099511628211ULL;
++    }
++    return fingerprint;
++}
++
++void mpi_check(int rc) {
++    if (rc != MPI_SUCCESS) {
++        std::fprintf(stderr, "course_search MPI error %d\n", rc);
++        MPI_Abort(MPI_COMM_WORLD, rc);
++        std::abort();
++    }
++}
++
++int worker_loop() {
++    std::vector<llama_token> data;
++    int offset = 0, first = 0, end = 0, epoch = 0;
++    while (true) {
++        query q{};
++        mpi_check(MPI_Recv(q.data(), query_words, MPI_INT, 0, tag_command, MPI_COMM_WORLD, MPI_STATUS_IGNORE));
++        if (q[0] == op_stop) {
++            return 0;
++        }
++        if (q[0] == op_prompt) {
++            epoch = q[1];
++            offset = q[2];
++            first = q[3];
++            end = q[4];
++            data.resize(end);
++            mpi_check(MPI_Recv(data.data(), end, MPI_INT32_T, 0, tag_prompt, MPI_COMM_WORLD, MPI_STATUS_IGNORE));
++            continue;
++        }
++        if (q[0] != op_query || q[1] != epoch) {
++            MPI_Abort(MPI_COMM_WORLD, 1);
++            return 1;
++        }
++        const auto start = clock_type::now();
++        const auto result = scan(q, data, first, end, offset, state.threads, nullptr);
++        reply response{};
++        response[0] = q[1];
++        response[1] = q[2];
++        response[2] = (int) std::min<int64_t>(elapsed_us(start), std::numeric_limits<int>::max());
++        for (int i = 0; i < branches; ++i) {
++            response[3 + 2*i] = result[i].length;
++            response[4 + 2*i] = result[i].next;
++        }
++        mpi_check(MPI_Send(response.data(), result_words, MPI_INT, 0, tag_result, MPI_COMM_WORLD));
++    }
++}
++#endif
++
++void dispatch(const query & q) {
++    state.message = q;
++    state.pending = true;
++    state.words = q[3] % branch_radix;
++    ++state.calls;
++#if defined(LLAMA_COURSE_MPI)
++    state.requests.clear();
++    state.active_workers.clear();
++    const auto filter_start = state.filter_shards ? clock_type::now() : clock_type::time_point{};
++    std::array<uint64_t, branches> fingerprints;
++    int num_fingerprints = 0;
++    if (state.filter_shards) {
++        // Every accepted match includes the last min_suffix tokens. A hash
++        // collision can send extra work, and scan() still compares token IDs.
++        const int len = q[3] / branch_radix;
++        for (int i = std::max(0, min_suffix - len); i < state.words; ++i) {
++            fingerprints[num_fingerprints++] = suffix_fingerprint(q.data() + 4 + len + i - min_suffix);
++        }
++    }
++    for (int i = 0; i < state.workers; ++i) {
++        if (state.filter_shards) {
++            const auto & suffixes = state.shard_suffixes[i];
++            if (std::none_of(fingerprints.begin(), fingerprints.begin() + num_fingerprints,
++                             [&](uint64_t value) { return suffixes.find(value) != suffixes.end(); })) {
++                continue;
++            }
++        }
++        state.active_workers.push_back(i);
++    }
++    if (state.filter_shards) {
++        state.filter_us += elapsed_us(filter_start);
++    }
++    for (int i : state.active_workers) {
++        MPI_Request receive, send;
++        mpi_check(MPI_Irecv(state.received[i].data(), result_words, MPI_INT, i + 1, tag_result, MPI_COMM_WORLD, &receive));
++        mpi_check(MPI_Isend(state.message.data(), query_words, MPI_INT, i + 1, tag_command, MPI_COMM_WORLD, &send));
++        state.requests.push_back(receive);
++        state.requests.push_back(send);
++    }
++    const int active = (int) state.active_workers.size();
++    state.worker_queries += active;
++    state.empty_queries += active == 0;
++    state.bytes += active * (query_words + result_words) * sizeof(int);
++#endif
++}
++
++std::vector<match> collect(const query & q) {
++    if (state.workers > 0) {
++        dispatch(q);
++        return finish();
++    }
++    const auto start = clock_type::now();
++    const auto rows = scan(q, state.prompt, min_suffix, (int) state.prompt.size() - 1, 0, state.threads,
++                           state.kind == mode::index ? &state.index : nullptr);
++    ++state.calls;
++    state.work_us += elapsed_us(start);
++    return {rows.begin(), rows.begin() + q[3] % branch_radix};
++}
++
++#if defined(LLAMA_COURSE_MPI)
++bool self_test_requested() {
++    const char * flag = std::getenv("LLAMA_COURSE_SEARCH_SELF_TEST");
++    return flag && flag[0] == '1';
++}
++
++match reference_match(const std::vector<llama_token> & tokens, const std::vector<llama_token> & tail) {
++    for (int width = (int) std::min(tail.size(), (size_t) max_suffix); width >= min_suffix; --width) {
++        for (int pos = (int) tokens.size() - 2; pos >= width; --pos) {
++            if (std::equal(tail.end() - width, tail.end(), tokens.begin() + pos - width)) {
++                return {width, pos};
++            }
++        }
++    }
++    return {};
++}
++
++int self_test() {
++    int passed = 0;
++    for (int count : {1, 5, 17, 32, 79, 1024}) {
++        std::vector<llama_token> tokens(count);
++        for (int i = 0; i < count; ++i) {
++            tokens[i] = (i * i + 3 * i) % 11;
++        }
++        set_prompt(tokens);
++        for (int start = 0; start < count; start += (count < 100 ? 1 : 19)) {
++            const int len = std::min(max_suffix, count - start);
++            const std::vector<llama_token> tail(tokens.begin() + start, tokens.begin() + start + len);
++            const std::array<llama_token, max_draft> draft{5, 2, 1, 2, 5, 10, 6, 4, 4, 6, 10, 5, 2, 1, 2};
++            for (int k : {0, 1, 4, max_draft}) {
++                const auto q = make_query(tail, draft.data(), k, true);
++                const auto actual = collect(q);
++                auto prefix = tail;
++                for (int j = 0; j < k + 1; ++j) {
++                    const auto expected = reference_match(tokens, prefix);
++                    if (expected.length != actual[j].length || expected.next != actual[j].next) {
++                        std::fprintf(stderr, "course_search self-test failed size=%d start=%d k=%d branch=%d\n",
++                                     count, start, k, j);
++                        return 1;
++                    }
++                    if (j < k) {
++                        prefix.push_back(draft[j]);
++                    }
++                    ++passed;
++                }
++            }
++        }
++    }
++    if (looks_ahead()) {
++        std::vector<llama_token> prompt(72);
++        for (size_t i = 0; i < prompt.size(); ++i) {
++            prompt[i] = (llama_token) (i % 11);
++        }
++        set_prompt(prompt);
++        const std::vector<llama_token> history(prompt.begin(), prompt.begin() + 8);
++        for (int width : {0, 8, 15, 16, 48}) {
++            const std::vector<llama_token> draft(prompt.begin() + 9, prompt.begin() + 9 + width);
++            begin(history, prompt[8], draft);
++            const auto actual = finish();
++            if (actual.size() != 1 + (size_t) std::min(width, max_draft)) {
++                return 1;
++            }
++            auto prefix = history;
++            prefix.push_back(prompt[8]);
++            for (size_t j = 0; j < actual.size(); ++j) {
++                const auto expected = reference_match(prompt, prefix);
++                if (expected.length != actual[j].length || expected.next != actual[j].next) {
++                    return 1;
++                }
++                if (j < draft.size()) {
++                    prefix.push_back(draft[j]);
++                }
++                ++passed;
++            }
++        }
++    }
++    std::fprintf(stderr, "course_search %d branch results agree with serial reference\n", passed);
++    return 0;
++}
++#endif
++
++} // namespace
++
++bool enabled() { return state.kind != mode::off; }
++bool looks_ahead() { return state.kind == mode::overlap || state.kind == mode::all_serial; }
++
++bool accepts_config(int slots, bool text_only, bool has_prompt_drafter) {
++    return !enabled() || (slots == 1 && text_only && has_prompt_drafter);
++}
++
++bool ready() { return enabled() && state.prompt.size() > min_suffix; }
++
++void set_prompt(const std::vector<llama_token> & tokens) {
++    state.prompt = tokens;
++    state.index.clear();
++    state.calls = state.hits = 0;
++    state.bytes = state.waited_us = state.work_us = 0;
++    ++state.epoch;
++    state.round = 0;
++    if (state.kind == mode::index) {
++        for (int pos = min_suffix; pos + 1 < (int) tokens.size(); ++pos) {
++            state.index[tokens[pos - 1]].push_back(pos);
++        }
++    }
++#if defined(LLAMA_COURSE_MPI)
++    state.worker_queries = state.filter_us = 0;
++    state.empty_queries = 0;
++    for (int i = 0; i < state.workers; ++i) {
++        const int n = std::max(0, (int) tokens.size() - 1);
++        const int first = (int) ((int64_t) n * i / state.workers);
++        const int end = (int) ((int64_t) n * (i + 1) / state.workers);
++        const int offset = std::max(0, first - max_suffix);
++        const int count = end - offset;
++        if (state.filter_shards) {
++            auto & suffixes = state.shard_suffixes[i];
++            suffixes.clear();
++            suffixes.reserve(end - first);
++            for (int pos = std::max(first, min_suffix); pos < end; ++pos) {
++                suffixes.insert(suffix_fingerprint(tokens.data() + pos - min_suffix));
++            }
++        }
++        const query q{op_prompt, state.epoch, offset, first - offset, count};
++        mpi_check(MPI_Send(q.data(), query_words, MPI_INT, i + 1, tag_command, MPI_COMM_WORLD));
++        mpi_check(MPI_Send(count ? tokens.data() + offset : nullptr, count, MPI_INT32_T, i + 1,
++                           tag_prompt, MPI_COMM_WORLD));
++        state.bytes += sizeof(q) + count * sizeof(llama_token);
++    }
++#endif
++}
++
++void begin(const std::vector<llama_token> & prompt, llama_token anchor, const std::vector<llama_token> & draft) {
++    if (!ready() || !looks_ahead()) {
++        return;
++    }
++    // Keep the anchor and at most 15 candidates. Each branch includes the anchor.
++    std::vector<llama_token> base(prompt.end() - std::min<size_t>(prompt.size(), max_suffix - 1), prompt.end());
++    base.push_back(anchor);
++    const int width = (int) std::min(draft.size(), (size_t) max_draft);
++    const auto q = make_query(base, draft.data(), width, true);
++    if (state.kind == mode::all_serial) {
++        state.message = q;
++        state.delayed = true;
++    } else {
++        dispatch(q);
++    }
++}
++
++std::vector<match> finish() {
++    if (state.delayed) {
++        state.delayed = false;
++        dispatch(state.message);
++    }
++    if (!state.pending) {
++        return {};
++    }
++    const auto start = clock_type::now();
++    std::vector<match> result(state.words);
++#if defined(LLAMA_COURSE_MPI)
++    if (!state.requests.empty()) {
++        int completed = 0;
++        mpi_check(MPI_Testall((int) state.requests.size(), state.requests.data(), &completed, MPI_STATUSES_IGNORE));
++        if (!completed) {
++            mpi_check(MPI_Waitall((int) state.requests.size(), state.requests.data(), MPI_STATUSES_IGNORE));
++        }
++    }
++    int worker_max = 0;
++    // Unqueried ranks may still have replies from an older round in the buffer.
++    for (int worker : state.active_workers) {
++        const auto & reply = state.received[worker];
++        if (reply[0] != state.message[1] || reply[1] != state.message[2]) {
++            MPI_Abort(MPI_COMM_WORLD, 2);
++            std::abort();
++        }
++        worker_max = std::max(worker_max, reply[2]);
++        for (int i = 0; i < state.words; ++i) {
++            merge(result[i], {reply[3 + 2*i], reply[4 + 2*i]});
++        }
++    }
++    state.work_us += worker_max;
++#endif
++    state.waited_us += elapsed_us(start);
++    state.pending = false;
++    return result;
++}
++
++std::vector<llama_token> propose(const std::vector<llama_token> & history, llama_token anchor, int width) {
++    if (!ready()) {
++        return {};
++    }
++    auto result = collect(make_query(history, nullptr, 0, false));
++    return result.empty() ? std::vector<llama_token>{} : continuation(result[0], anchor, width);
++}
++
++std::vector<llama_token> from_branch(const std::vector<match> & results, size_t accepted, llama_token anchor, int width) {
++    if (accepted >= results.size()) {
++        return {};
++    }
++    return continuation(results[accepted], anchor, width);
++}
++
++void report(int task) {
++    if (ready()) {
++#if defined(LLAMA_COURSE_MPI)
++        if (state.workers > 0) {
++            std::fprintf(stderr, "course_search_dispatch task=%d shard_filter=%d worker_queries=%lld empty_queries=%d filter_us=%lld\n",
++                         task, (int) state.filter_shards, (long long) state.worker_queries, state.empty_queries,
++                         (long long) state.filter_us);
++        }
++#endif
++        std::fprintf(stderr, "course_search task=%d workers=%d threads=%d calls=%d hits=%d "
++                             "bytes=%lld exposed_wait_us=%lld worker_max_us=%lld\n",
++                     task, state.workers, state.threads, state.calls, state.hits,
++                     (long long) state.bytes, (long long) state.waited_us, (long long) state.work_us);
++    }
++}
++
++int run(int argc, char ** argv, int (*server)(int, char **)) {
++    const char * flag = std::getenv("LLAMA_COURSE_SEARCH");
++    if (!flag || !*flag) {
++        return server(argc, argv);
++    }
++#if !defined(LLAMA_COURSE_MPI)
++    std::fprintf(stderr, "Build with LLAMA_COURSE_MPI=ON to enable prompt search.\n");
++    return 1;
++#else
++    const std::string_view name(flag);
++    if (name == "serial" || name == "index" || name == "omp") {
++        state.kind = name == "serial" ? mode::serial : name == "index" ? mode::index : mode::omp;
++        state.threads = name == "omp" ? 4 : 1;
++        return self_test_requested() ? self_test() : server(argc, argv);
++    }
++    if (name != "mpi" && name != "hybrid" && name != "all-serial" && name != "overlap") {
++        std::fprintf(stderr, "Unknown LLAMA_COURSE_SEARCH mode.\n");
++        return 1;
++    }
++    state.kind = name == "mpi" ? mode::mpi : name == "overlap" ? mode::overlap :
++                 name == "all-serial" ? mode::all_serial : mode::hybrid;
++    state.threads = name == "mpi" ? 1 : 2;
++    int rank = 0, size = 0, provided = 0;
++    const int initialized = MPI_Init_thread(&argc, &argv, MPI_THREAD_FUNNELED, &provided);
++    if (initialized != MPI_SUCCESS) {
++        std::fprintf(stderr, "MPI_Init_thread failed (%d).\n", initialized);
++        return 1;
++    }
++    mpi_check(MPI_Comm_rank(MPI_COMM_WORLD, &rank));
++    mpi_check(MPI_Comm_size(MPI_COMM_WORLD, &size));
++    if (provided < MPI_THREAD_FUNNELED || size < 2) {
++        std::fprintf(stderr, "Prompt search requires FUNNELED and at least two MPI ranks.\n");
++        MPI_Finalize();
++        return 1;
++    }
++    state.workers = size - 1;
++    int rc = 1;
++    if (rank == 0) {
++        const char * filter = std::getenv("LLAMA_COURSE_SEARCH_FILTER");
++        state.filter_shards = filter && std::string_view(filter) == "1";
++        if (state.filter_shards) {
++            state.shard_suffixes.resize(state.workers);
++        }
++        state.active_workers.reserve(state.workers);
++        state.received.resize(state.workers);
++        state.requests.reserve(2 * state.workers);
++        std::fprintf(stderr, "course_search MPI ranks=%d worker_threads=%d mode=%s\n", size, state.threads, flag);
++        try {
++            rc = self_test_requested() ? self_test() : server(argc, argv);
++            finish();
++        } catch (...) {
++            MPI_Abort(MPI_COMM_WORLD, 3);
++            return 1;
++        }
++        const query stop{op_stop};
++        for (int i = 1; i < size; ++i) {
++            mpi_check(MPI_Send(stop.data(), query_words, MPI_INT, i, tag_command, MPI_COMM_WORLD));
++        }
++    } else {
++        rc = worker_loop();
++    }
++    mpi_check(MPI_Finalize());
++    return rc;
++#endif
++}
++
++} // namespace course_search
+diff --git a/tools/server/course-search.h b/tools/server/course-search.h
+new file mode 100644
+index 000000000..de69a54a8
+--- /dev/null
++++ b/tools/server/course-search.h
+@@ -0,0 +1,29 @@
++#pragma once
++
++#include "llama.h"
++
++#include <cstdint>
++#include <vector>
++
++namespace course_search {
++
++struct match {
++    int length = 0;
++    int next = -1;
++};
++
++bool enabled();
++bool looks_ahead();
++bool accepts_config(int slots, bool text_only, bool has_prompt_drafter);
++bool ready();
++void set_prompt(const std::vector<llama_token> & tokens);
++void begin(const std::vector<llama_token> & prompt, llama_token anchor,
++           const std::vector<llama_token> & draft);
++std::vector<match> finish();
++std::vector<llama_token> propose(const std::vector<llama_token> & history, llama_token anchor, int width);
++std::vector<llama_token> from_branch(const std::vector<match> & matches, size_t accepted,
++                                     llama_token anchor, int width);
++void report(int task);
++int run(int argc, char ** argv, int (*server)(int, char **));
++
++} // namespace course_search
+diff --git a/tools/server/server-context.cpp b/tools/server/server-context.cpp
+index 5fddbbf48..1b55ed53d 100644
+--- a/tools/server/server-context.cpp
++++ b/tools/server/server-context.cpp
+@@ -1,4 +1,5 @@
+ #include "server-context.h"
++#include "course-search.h"
+ #include <atomic>
+ #include <thread>
+ #include "base64.hpp"
+@@ -28,6 +29,7 @@
+ #include <algorithm>
+ #include <cstddef>
+ #include <cinttypes>
++#include <cstdlib>
+ #include <deque>
+ #include <exception>
+ #include <memory>
+@@ -309,9 +311,32 @@ struct server_slot {
+     // draft candidates per token in spec_draft; only draft-simple and draft-mtp fill it
+     std::vector<std::vector<llama_token_data>> spec_draft_q;
+     llama_tokens spec_prompt;
++    bool course_active = false;
++    bool course_prepared = false;
++    llama_tokens course_match;
++    std::vector<course_search::match> course_branches;
++
++    void course_select(size_t accepted, llama_token anchor) {
++        course_prepared = course_active && accepted < course_branches.size();
++        if (course_prepared) {
++            course_match = course_search::from_branch(course_branches, accepted, anchor, 15);
++        }
++        course_branches.clear();
++    }
+     std::vector<int32_t> spec_i_batch;
+     common_prompt_checkpoint spec_ckpt;
+     bool spec_is_replay = false;
++    common_spec_adaptive spec_adaptive;
++
++    bool spec_round_active = false;
++    int64_t spec_round_t0_us = 0;
++    int32_t spec_round_k = 0;
++    int32_t spec_round_v = 0;
++    bool spec_round_learn = false;
++    uint64_t spec_round_id = 0;
++    bool spec_round_explore = false;
++    bool spec_round_forced = false;
++    bool spec_round_constrained = false;
+     std::mt19937 spec_synth_rng;
+ 
+     // TODO: move members that belong to the task (such as `generated`, `has_new_line`) to task_results_state
+@@ -441,7 +466,14 @@ struct server_slot {
+     void reset() {
+         SLT_DBG(*this, "%s", "\n");
+ 
++        course_active = false;
++        course_prepared = false;
++        course_match.clear();
++        course_branches.clear();
+         spec_is_replay = false;
++        spec_adaptive.reset();
++        spec_round_clear();
++        spec_round_id = 0;
+ 
+         last_nl_pos    = 0;
+         generated      = {};
+@@ -486,6 +518,17 @@ struct server_slot {
+         rt.reset();
+     }
+ 
++    void spec_round_clear() {
++        spec_round_active = false;
++        spec_round_t0_us = 0;
++        spec_round_k = 0;
++        spec_round_v = 0;
++        spec_round_learn = false;
++        spec_round_explore = false;
++        spec_round_forced = false;
++        spec_round_constrained = false;
++    }
++
+     void init_sampler() const {
+         common_sampler_reset(smpl.get());
+ 
+@@ -799,6 +842,9 @@ struct server_slot {
+                 "       eval time = %10.2f ms / %5d tokens (%8.2f ms per token, %8.2f tokens per second)\n",
+                 t_gen_total, (int) stats.n_gen, t_gen, n_gen_second);
+ 
++        if (course_active) {
++            course_search::report(task->id);
++        }
+         SLT_INF(*this,
+                 "      total time = %10.2f ms / %5d tokens\n",
+                 t_prompt_total + t_gen_total, (int) (stats.n_prompt_processed + stats.n_gen));
+@@ -1106,6 +1152,31 @@ public:
+         metrics.reset_bucket();
+     }
+ 
++    bool spec_adaptive_enabled() const {
++        if (!params_base.speculative.adaptive.enabled) {
++            return false;
++        }
++
++        int n_types = 0;
++        bool supported = false;
++        for (const auto & t : params_base.speculative.types) {
++            if (t == COMMON_SPECULATIVE_TYPE_NONE) {
++                continue;
++            }
++            n_types++;
++            if (t == COMMON_SPECULATIVE_TYPE_DRAFT_DFLASH || t == COMMON_SPECULATIVE_TYPE_NGRAM_SIMPLE) {
++                supported = true;
++            }
++        }
++
++        // A hybrid request may select the CPU prompt drafter or DFlash each round.
++        const auto & types = params_base.speculative.types;
++        const bool hybrid = course_search::enabled() && n_types == 2 &&
++            std::find(types.begin(), types.end(), COMMON_SPECULATIVE_TYPE_NGRAM_SIMPLE) != types.end() &&
++            std::find(types.begin(), types.end(), COMMON_SPECULATIVE_TYPE_DRAFT_DFLASH) != types.end();
++        return (n_types == 1 && supported) || hybrid;
++    }
++
+ private:
+     // note: accessing these fields outside of this class is not thread-safe
+     // use server_context methods instead
+@@ -1154,6 +1225,37 @@ private:
+ 
+     server_metrics metrics;
+ 
++    std::ofstream spec_log;
++    bool spec_log_enabled = false;
++
++    void spec_round_log(const server_slot & slot, int32_t a, int32_t b, double t_ms, bool complete) {
++        if (!spec_log_enabled) {
++            return;
++        }
++
++        char buf[256];
++        const int n = snprintf(buf, sizeof(buf), "%lld,%d,%d,%llu,%d,%d,%d,%d,%.3f,%d,%d,%d,%d,%d,%d\n",
++                (long long) ggml_time_ms(),
++                slot.id,
++                slot.task ? slot.task->id : -1,
++                (unsigned long long) slot.spec_round_id,
++                slot.spec_round_k,
++                slot.spec_round_v,
++                a,
++                b,
++                t_ms,
++                slot.spec_round_learn ? 1 : 0,
++                slot.spec_round_explore ? 1 : 0,
++                slot.spec_round_forced ? 1 : 0,
++                slot.spec_round_constrained ? 1 : 0,
++                slot.spec_adaptive.champion(),
++                complete ? 1 : 0);
++        if (n > 0) {
++            spec_log.write(buf, n);
++            spec_log.flush();
++        }
++    }
++
+     // queued prompt stats - llama_decode() is async, so the timing is only valid after a sync
+     // note: kept out of server_metrics, which is copied as-is into the task result
+     int64_t  t_decode_start  = 0; // start of the last submitted decode
+@@ -1173,6 +1275,11 @@ private:
+     int64_t t_last_load_progress_ms = 0;
+ 
+     void destroy() {
++        if (spec_log.is_open()) {
++            spec_log.close();
++        }
++        spec_log_enabled = false;
++
+         spec.reset();
+         spec_init.reset();
+ 
+@@ -1247,7 +1354,37 @@ private:
+ 
+         const bool is_resume = sleeping;
+ 
++        const auto & course_types = params.speculative.types;
++        if (!course_search::accepts_config(params.n_parallel, params.mmproj.path.empty(),
++                std::find(course_types.begin(), course_types.end(), COMMON_SPECULATIVE_TYPE_NGRAM_SIMPLE) != course_types.end())) {
++            SRV_ERR("%s\n", "course search requires one slot, a text model, and ngram-simple");
++            return false;
++        }
+         params_base = params;
++
++        if (spec_log.is_open()) {
++            spec_log.close();
++        }
++        spec_log_enabled = !params_base.speculative.log_path.empty();
++        if (spec_log_enabled) {
++            bool write_header = true;
++            {
++                std::error_code ec;
++                const auto sz = std::filesystem::file_size(params_base.speculative.log_path, ec);
++                if (!ec && sz > 0) {
++                    write_header = false;
++                }
++            }
++            spec_log.open(params_base.speculative.log_path, std::ios::out | std::ios::app);
++            if (!spec_log) {
++                SRV_ERR("failed to open speculative log file '%s'\n", params_base.speculative.log_path.c_str());
++                spec_log_enabled = false;
++            } else if (write_header) {
++                spec_log << "time_ms,slot,task,round,k,v,a,b,t_ms,learn,explore,forced,constrained,champion,complete\n";
++                spec_log.flush();
++            }
++        }
++
+         const auto output_limits = server_output_limits(params_base);
+         params_base.n_outputs_max = output_limits.total;
+         params_base.n_outputs_max_per_seq = output_limits.per_seq;
+@@ -3859,6 +3996,10 @@ private:
+         std::vector<server_slot *> generating;
+         std::vector<server_slot *> drafting;
+ 
++        const bool    adapt_enabled = spec && spec_adaptive_enabled();
++        const int32_t adapt_n_max   = spec ? common_speculative_n_max(spec.get()) : 0;
++        const bool    spec_log_on   = !params_base.speculative.log_path.empty();
++
+         // determine which slots are generating and drafting
+         iterate(slots, [&](server_slot & slot) {
+             if (slot.state != SLOT_STATE_GENERATING || slot.task->type == SERVER_TASK_TYPE_TTS || slot.task->type == SERVER_TASK_TYPE_REALTIME) {
+@@ -3900,6 +4041,53 @@ private:
+                     } else {
+                         GGML_ASSERT(slot.spec_i_batch.empty());
+ 
++                        int32_t n_draft_round       = n_draft_max;
++                        bool    round_learn         = false;
++                        bool    round_explore       = false;
++                        bool    round_forced        = false;
++                        bool    round_constrained   = false;
++                        if (adapt_enabled) {
++                            const int32_t cap = std::min(n_draft_max, adapt_n_max);
++                            if (cap <= 0) {
++                                slot.spec_round_clear();
++                                return;
++                            }
++                            const auto choice = slot.spec_adaptive.choose(cap);
++                            if (choice.k == 0) {
++                                // The slot is already in generating, so it will
++                                // submit one anchor token through plain decode.
++                                slot.spec_round_clear();
++                                SLT_DBG(slot, "%s", "spec adaptive: backoff, no draft this round\n");
++                                return;
++                            }
++                            if (choice.k > 0 && choice.k <= cap) {
++                                n_draft_round = choice.k;
++                                round_learn = choice.learn;
++                            } else {
++                                n_draft_round = cap;
++                            }
++                            round_explore = choice.explore;
++                            round_forced = choice.forced;
++                            round_constrained = choice.constrained;
++
++                            SLT_DBG(slot, "spec adaptive: choose k = %d (cap = %d, explore = %d, forced = %d, learn = %d, champion = %d)\n",
++                                    n_draft_round, cap, (int) round_explore, (int) round_forced, (int) round_learn,
++                                    slot.spec_adaptive.champion());
++                        }
++
++                        if (adapt_enabled || spec_log_on) {
++                            slot.spec_round_clear();
++                            slot.spec_round_id++;
++                            slot.spec_round_active = true;
++                            slot.spec_round_t0_us = ggml_time_us();
++                            slot.spec_round_k = adapt_enabled ? n_draft_round : std::min(n_draft_max, adapt_n_max);
++                            slot.spec_round_v = -1;
++                            slot.spec_round_learn = round_learn;
++                            slot.spec_round_explore = round_explore;
++                            slot.spec_round_forced = round_forced;
++                            slot.spec_round_constrained = round_constrained;
++                        }
++
+                         slot.spec_ckpt.update_pos(
+                                 slot.prompt.n_tokens(),
+                                 llama_memory_seq_pos_min(llama_get_memory(ctx_tgt), slot.id),
+@@ -3915,7 +4103,7 @@ private:
+ 
+                         common_speculative_get_draft_params(spec.get(), slot.id) = {
+                             /* .drafting = */ true,
+-                            /* .n_max    = */ n_draft_max,
++                            /* .n_max    = */ adapt_enabled ? n_draft_round : n_draft_max,
+                             /* .pos0     = */ slot.prompt.tokens.pos_next(),
+                             /* .id_last  = */ slot.sampled,
+                             /* .prompt   = */ &slot.spec_prompt,
+@@ -3924,6 +4112,19 @@ private:
+                             /* .temp     = */ slot.task->params.sampling.temp,
+                             /* .seed     = */ slot.task->params.sampling.seed,
+                         };
++                        if (slot.course_active) {
++                            const int32_t course_width = std::min<int32_t>(
++                                n_draft_round, params_base.speculative.ngram_simple.size_m);
++                            if (!slot.course_prepared) {
++                                slot.course_match = course_search::propose(
++                                    slot.spec_prompt, slot.sampled, course_width);
++                            }
++                            slot.course_prepared = false;
++                            if (slot.course_match.size() > (size_t) course_width) {
++                                slot.course_match.resize(course_width);
++                            }
++                            common_speculative_get_draft_params(spec.get(), slot.id).prompt_match = &slot.course_match;
++                        }
+ 
+                         drafting.push_back(&slot);
+                     }
+@@ -3943,6 +4144,20 @@ private:
+             auto & draft = slot.spec_draft;
+             auto & ckpt  = slot.spec_ckpt;
+ 
++            if (slot.spec_round_active) {
++                if (draft.empty()) {
++                    if (slot.spec_adaptive.is_recovery_probe()) {
++                        slot.spec_adaptive.observe_acceptance(0);
++                    }
++                    slot.spec_round_v = 0;
++                    const double t_ms = (ggml_time_us() - slot.spec_round_t0_us) / 1000.0;
++                    spec_round_log(slot, 0, 0, t_ms, false);
++                    slot.spec_round_clear();
++                } else if (slot.spec_round_v < 0) {
++                    slot.spec_round_v = (int32_t) draft.size();
++                }
++            }
++
+             slot.stats.n_draft_tokens += draft.size();
+ 
+             // TODO: avoid restoring the draft context and re-evaluating the drafted tokens when not needed [TAG_SPEC_AVOID_DRAFT_REEVAL]
+@@ -4000,10 +4215,142 @@ private:
+ 
+         // next, batch any pending prompts without exceeding n_batch
+         if (params_base.cont_batching || batch.size() == 0) {
++            // Course experiment: keep native decode rows, share the remaining
++            // prefill budget between independent, splittable text requests.
++            //
++            // LLAMA_COURSE_PREFILL:
++            //   native / unset / 0         -> native path
++            //   fixed / 1                  -> fixed prefill budget (v1)
++            //   adaptive-v1 / 2            -> adaptive-v1
++            //   adaptive-v2 / 3            -> adaptive-v2
++            //   adaptive / adaptive-v3 / 4 -> adaptive-v3 (default)
++            static const int policy = [] {
++                const char * v = std::getenv("LLAMA_COURSE_PREFILL");
++                if (!v) {
++                    return 0;
++                }
++                const std::string s(v);
++                if (s == "fixed" || s == "1") {
++                    return 1;
++                }
++                if (s == "adaptive-v1" || s == "2") {
++                    return 2;
++                }
++                if (s == "adaptive-v2" || s == "3") {
++                    return 3;
++                }
++                if (s == "adaptive" || s == "adaptive-v3" || s == "4") {
++                    return 4;
++                }
++                return 0; // native, "native", "0", or an unknown value
++            }();
++            // Optional experiment override: positive block count, clamped below.
++            // Unset, invalid, or non-positive values use the default rule.
++            static const int32_t policy_blocks = [] {
++                const char * v = std::getenv("LLAMA_COURSE_PREFILL_BLOCKS");
++                if (!v) {
++                    return 0;
++                }
++                char * end = nullptr;
++                const long n = std::strtol(v, &end, 10);
++                if (end == v || *end != '\0' || n <= 0) {
++                    return 0;
++                }
++                return (int32_t) std::min<long>(n, 0x7fffffffL);
++            }();
++            const int32_t decode_rows = batch.size();
++            int32_t pending = 0;
++            // v3 state: pending prompts in slots (FIFO) order and the contiguous
++            // prefill rows preallocated to each slot this round.
++            std::vector<int32_t> v3_alloc;
++            std::vector<std::pair<int32_t, int32_t>> v3_queue;
++            if (policy == 4) {
++                v3_alloc.assign(slots.size(), 0);
++            }
++            if (policy && !spec && slots.size() > 1 && params_base.cont_batching && !use_mixed_batch()) {
++                for (const auto & s : slots) {
++                    if (s.state != SLOT_STATE_STARTED && s.state != SLOT_STATE_PROCESSING_PROMPT) {
++                        continue;
++                    }
++                    if (!s.task || s.task->type != SERVER_TASK_TYPE_COMPLETION || s.task->is_child() ||
++                            s.task->tokens.has_mtmd || !s.can_split() || s.task->n_tokens_shared > 0) {
++                        pending = 0;
++                        break;
++                    }
++                    ++pending;
++                    if (policy == 4) {
++                        // Pending slots are queued in slots (FIFO) order below. A
++                        // STARTED slot has not resolved its cached prefix yet; assume
++                        // its whole prompt is still pending. PROCESSING_PROMPT uses the
++                        // real remaining count. The fill loop still stops at the actual
++                        // prompt end if a cache hit makes the estimate too large.
++                        const int32_t rem = s.state == SLOT_STATE_PROCESSING_PROMPT
++                            ? std::max<int32_t>(0, s.task->n_tokens() - s.prompt.n_tokens())
++                            : s.task->n_tokens();
++                        if (rem > 0) {
++                            v3_queue.emplace_back(rem, s.id);
++                        }
++                    }
++                }
++            }
++            const bool share = pending > 0 && pending + decode_rows > 1;
++            const int32_t pending_total = pending;
++            int32_t limit = n_batch;
++            int32_t blocks = 0;
++            if (share && policy == 4) {
++                // v3: budget the whole batch in n_ubatch blocks, with the decode
++                // rows counted inside the budget. Keep the default conservative to
++                // preserve low decode stalls: 2 active slots use one block, 3 or
++                // more use two blocks. Never raise the block count to max_blocks
++                // just because prompts are long. Only decode rows crossing a block
++                // boundary, or a batch smaller than one ubatch, can force a block.
++                const int32_t max_blocks = std::max<int32_t>(1, n_batch / n_ubatch);
++                const int32_t min_blocks = std::max<int32_t>(1, (decode_rows + n_ubatch - 1) / n_ubatch);
++                const int32_t max_blocks_allowed = std::max(max_blocks, min_blocks);
++                const int32_t default_blocks = decode_rows + pending_total >= 3 ? 2 : 1;
++                blocks = std::max(std::min(default_blocks, max_blocks_allowed), min_blocks);
++                if (policy_blocks > 0) {
++                    // experiment override, clamped to [min_blocks, max_blocks];
++                    // a forced decode boundary (min_blocks > max_blocks) keeps min_blocks
++                    blocks = (int32_t) std::min<int64_t>(max_blocks_allowed, std::max<int64_t>(min_blocks, policy_blocks));
++                }
++                limit = std::min(n_batch, blocks * n_ubatch);
++                limit = std::max(limit, decode_rows); // rows already in the batch
++                // v3 fairness: FIFO slot-order contiguous-block allocation.
++                // Walk pending prompts in slots order and give the prefill budget to
++                // the first one until its remaining prompt is covered; leftover rows
++                // roll over to the next pending slot. This keeps one prompt contiguous
++                // in a micro-batch instead of splitting it evenly across pending slots,
++                // and later slots wait for a later batch. No sorting by size.
++                int32_t prefill_left = std::max<int32_t>(0, limit - decode_rows);
++                for (const auto & entry : v3_queue) {
++                    if (prefill_left <= 0) {
++                        break;
++                    }
++                    const int32_t take = std::min(entry.first, prefill_left);
++                    v3_alloc[entry.second] = take;
++                    prefill_left -= take;
++                }
++            } else if (share && policy == 1) {
++                limit = std::min(n_batch, decode_rows + n_ubatch);
++            } else if (share && policy == 3 && decode_rows > 0) {
++                // Keep prompt rows contiguous. Allow a second full microbatch
++                // under backlog instead of dividing a single one across slots.
++                blocks = pending + decode_rows >= 3 ? 2 : 1;
++                limit = std::min(n_batch, decode_rows + blocks * n_ubatch);
++            } else if (share && decode_rows > 0) {
++                // Fit mixed work in one microbatch. Under decode pressure
++                // shorten prefill further, keeping at least one row per prompt if possible.
++                const int32_t quota = std::max(pending, (n_ubatch - decode_rows) / decode_rows);
++                limit = std::min(n_batch, decode_rows + quota);
++            }
++            if (policy && blocks == 0) {
++                blocks = (limit + n_ubatch - 1) / n_ubatch; // audit value for the older policies
++            }
+             bool add_ok = true; // false means the batch is full, skip remaining slots
+ 
+             iterate(slots, [&](server_slot & slot) {
+-                if (!add_ok || batch.size() >= n_batch) {
++                if (!add_ok || batch.size() >= limit) {
+                     return; // batch is full, skip remaining slots
+                 }
+ 
+@@ -4013,6 +4360,9 @@ private:
+ 
+                 // check if we can batch this slot with the previous one
+                 if (slot_batched && !slot_batched->can_batch_with(slot)) {
++                    if (policy == 4) {
++                        v3_alloc[slot.id] = 0; // not consumed; its tokens stay for a later batch
++                    }
+                     return;
+                 }
+ 
+@@ -4030,6 +4380,9 @@ private:
+ 
+                 // this slot still has a prompt to be processed
+                 if (slot.state == SLOT_STATE_PROCESSING_PROMPT || slot.state == SLOT_STATE_STARTED) {
++                    if (share && policy == 4 && v3_alloc[slot.id] <= 0 && slot.task->n_tokens() > 0) {
++                        return; // v3: no rows preallocated this round; defer to a later batch
++                    }
+                     const auto & input_tokens = slot.task->tokens;
+ 
+                     // used to determine the number of tokens added to the batch for the current slot
+@@ -4463,7 +4816,21 @@ private:
+                     const int32_t n_decision_first = slot.task->type == SERVER_TASK_TYPE_DECISION ? slot.task->decision.pos_first() : -1;
+ 
+                     // add prompt tokens for processing in the current batch
+-                    while (slot.prompt.n_tokens() < slot.task->n_tokens() && batch.size() < n_batch) {
++                    int32_t slot_limit = n_batch;
++                    if (share && policy == 4) {
++                        // v3: consume only the contiguous rows preallocated to this
++                        // slot. The while condition still stops at the real prompt end
++                        // when a STARTED estimate shrinks after cache resolution, and
++                        // the min() keeps the batch within the total-aligned limit.
++                        slot_limit = std::min(limit, batch.size() + v3_alloc[slot.id]);
++                    } else if (share && policy == 3 && decode_rows > 0) {
++                        slot_limit = limit;
++                    } else if (share && pending > 0) {
++                        const int32_t used = batch.size();
++                        slot_limit = used + (limit - used + pending - 1) / pending;
++                        --pending;
++                    }
++                    while (slot.prompt.n_tokens() < slot.task->n_tokens() && batch.size() < slot_limit) {
+                         // get next token to process
+                         llama_token cur_tok = input_tokens[slot.prompt.n_tokens()];
+                         if (cur_tok == LLAMA_TOKEN_NULL) {
+@@ -4597,6 +4964,10 @@ private:
+                     slot_batched = &slot;
+                 }
+             });
++            if (policy && share && (policy == 4 || batch.size() > decode_rows)) {
++                SRV_INF("course_prefill policy=%d decode=%d pending=%d prefill=%d limit=%d blocks=%d\n",
++                        policy, decode_rows, pending_total, int(batch.size()) - decode_rows, limit, blocks);
++            }
+         }
+     }
+ 
+@@ -4689,15 +5060,41 @@ private:
+             has_output |= batch.tokens[i].output;
+         }
+ 
++        server_slot * course_slot = nullptr;
++        if (course_search::looks_ahead() && slots.size() == 1) {
++            auto & slot = slots.front();
++            const bool in_batch = slot.spec_i_batch.empty()
++                ? slot.i_batch >= off && slot.i_batch < off + batch.view.size()
++                : slot.spec_i_batch.front() == off && slot.spec_i_batch.back() < off + batch.view.size();
++            if (slot.course_active && slot.state == SLOT_STATE_GENERATING && !slot.spec_is_replay && in_batch) {
++                const auto & tokens = slot.prompt.tokens.get_tokens();
++                const auto history_end = tokens.end() - (slot.spec_draft.size() + 1);
++                const auto history_size = history_end - tokens.begin();
++                const llama_tokens tail(history_end - std::min<ptrdiff_t>(history_size, 15), history_end);
++                course_search::begin(tail, slot.sampled, slot.spec_draft);
++                course_slot = &slot;
++            }
++        }
++
+         // yield to the queue, so we can still handle metrics tasks while decoding
+         // note: the sync is done here too, so that the wait is also covered by the yield
+         int ret = 0;
++        const int64_t t_target = ggml_time_us();
+         queue_tasks.yield_to_queue([&]() {
+             ret = llama_process(ctx_tgt, LLAMA_PROCESS_TYPE_DECODE, batch.view.get());
+             if (ret == 0 && has_output) {
+                 llama_synchronize(ctx_tgt);
+             }
+         });
++        if (std::getenv("LLAMA_COURSE_PROFILE") != nullptr) {
++            SLT_INF(*slots.begin(), "course_profile target n=%d us=%lld\n",
++                    (int) batch.view.size(), (long long) (ggml_time_us() - t_target));
++        }
++
++        if (course_slot) {
++            auto branches = course_search::finish();
++            course_slot->course_branches = ret == 0 ? std::move(branches) : std::vector<course_search::match>{};
++        }
+ 
+         if (ret != 0) {
+             {
+@@ -4757,9 +5154,14 @@ private:
+         //       ref: https://github.com/ggml-org/llama.cpp/pull/22728#issuecomment-4400925384
+         if (spec) {
+             bool ok = true;
++            const int64_t t_spec_process = ggml_time_us();
+             queue_tasks.yield_to_queue([&]() {
+                 ok = common_speculative_process(spec.get(), batch.view);
+             });
++            if (std::getenv("LLAMA_COURSE_PROFILE") != nullptr) {
++                SLT_INF(*slots.begin(), "course_profile spec_process n=%d us=%lld\n",
++                        (int) batch.view.size(), (long long) (ggml_time_us() - t_spec_process));
++            }
+ 
+             if (!ok) {
+                 SRV_ERR("%s", "failed to process speculative batch\n");
+@@ -4860,7 +5262,15 @@ private:
+                 slot.state = SLOT_STATE_GENERATING;
+ 
+                 if (slot.can_speculate()) {
+-                    common_speculative_begin(spec.get(), slot.id, slot.prompt.tokens.get_text_tokens());
++                    const auto prompt_tokens = slot.prompt.tokens.get_text_tokens();
++                    common_speculative_begin(spec.get(), slot.id, prompt_tokens);
++                    if (course_search::enabled() && slot.task->params.sampling.temp == 0.0f &&
++                            slot.task->type == SERVER_TASK_TYPE_COMPLETION) {
++                        course_search::set_prompt(prompt_tokens);
++                        slot.course_active = course_search::ready();
++                    }
++                    slot.spec_adaptive.reset(params_base.speculative.adaptive);
++                    slot.spec_round_clear();
+                 }
+             } else if (slot.state != SLOT_STATE_GENERATING) {
+                 return;
+@@ -4914,6 +5324,8 @@ private:
+                 return;
+             }
+ 
++            slot.course_select(0, id);
++            slot.spec_adaptive.on_plain_token();
+             slot.print_timings_tg();
+         });
+ 
+@@ -4934,7 +5346,16 @@ private:
+ 
+             // verify and try to accept the draft
+             {
+-                common_sampler_ptr smpl_save(common_sampler_clone(slot.smpl.get()));
++                // the recurrent snapshots are only guaranteed for batches of up to n_rs_seq + 1 tokens, so a longer draft uses its checkpoint
++                const bool use_ckpt_tgt =
++                    ctx_tgt_seq_rm_type == COMMON_CONTEXT_SEQ_RM_TYPE_FULL ||
++                    (ctx_tgt_seq_rm_type == COMMON_CONTEXT_SEQ_RM_TYPE_RS && n_draft > llama_n_rs_seq(ctx_tgt));
++
++                // In-place rollback trims model state to already accepted tokens.
++                // Only a checkpoint restore also rewinds the sampler before replay.
++                static const bool always_clone_sampler = std::getenv("LLAMA_COURSE_ALWAYS_CLONE_SAMPLER") != nullptr;
++                const bool clone_sampler = use_ckpt_tgt || always_clone_sampler;
++                common_sampler_ptr smpl_save(clone_sampler ? common_sampler_clone(slot.smpl.get()) : nullptr);
+ 
+                 GGML_ASSERT(spec_i_batch.size() == n_draft + 1);
+                 GGML_ASSERT(slot.spec_draft_q.empty() || (slot.spec_draft_q.size() == slot.spec_draft.size()));
+@@ -4961,11 +5382,6 @@ private:
+ 
+                 const uint32_t n_rollback = slot.spec_draft.size() + 1 - accepted.size();
+ 
+-                // the recurrent snapshots are only guaranteed for batches of up to n_rs_seq + 1 tokens, so a longer draft uses its checkpoint
+-                const bool use_ckpt_tgt =
+-                    ctx_tgt_seq_rm_type == COMMON_CONTEXT_SEQ_RM_TYPE_FULL ||
+-                    (ctx_tgt_seq_rm_type == COMMON_CONTEXT_SEQ_RM_TYPE_RS && n_draft > llama_n_rs_seq(ctx_tgt));
+-
+                 // check for partial draft acceptance
+                 if (n_rollback > 0) {
+                     if (use_ckpt_tgt) {
+@@ -4974,6 +5390,8 @@ private:
+                         }
+ 
+                         // partial acceptance is not supported by the context -> truncate the draft and restore the state
++                        slot.course_prepared = false;
++                        slot.course_branches.clear();
+                         slot.spec_is_replay = true;
+                         slot.spec_draft = std::move(accepted);
+ 
+@@ -5031,6 +5449,7 @@ private:
+             slot.prompt.tokens.keep_first(slot.prompt.n_tokens() - n_draft);
+             slot.prompt.tokens.insert({ids.begin(), ids.end() - 1});
+ 
++            slot.course_select(n_accepted, ids.back());
+             slot.sampled = ids.back(); // last accepted token
+             SLT_DBG(slot, "add accepted tokens: sampled=%d, ids.size=%zu, n_draft=%zu\n", slot.sampled, ids.size(), n_draft);
+ 
+@@ -5051,6 +5470,13 @@ private:
+                 slot.stats.n_gen += 1;
+ 
+                 if (!process_token(result, slot)) {
++                    if (slot.spec_round_active) {
++                        const double t_ms = (ggml_time_us() - slot.spec_round_t0_us) / 1000.0;
++                        spec_round_log(slot, (int32_t) i, (int32_t) (i + 1), t_ms, false);
++                        SLT_DBG(slot, "spec adaptive: incomplete round ignored (k = %d, committed = %zu)\n",
++                                slot.spec_round_k, i + 1);
++                        slot.spec_round_clear();
++                    }
+                     slot.print_timings();
+                     send_final_response(slot);
+                     slot.release();
+@@ -5059,6 +5485,25 @@ private:
+                 }
+             }
+ 
++            if (slot.spec_round_active) {
++                const double t_ms = (ggml_time_us() - slot.spec_round_t0_us) / 1000.0;
++                const int32_t b = (int32_t) ids.size();
++                if (slot.spec_round_learn) {
++                    slot.spec_adaptive.observe(slot.spec_round_k, b, t_ms, true);
++                    SLT_DBG(slot, "spec adaptive: k = %d, v = %d, b = %d, t = %.3f ms, rate = %.2f tk/s, champion = %d\n",
++                            slot.spec_round_k, slot.spec_round_v, b, t_ms,
++                            t_ms > 0.0 ? 1000.0 * b / t_ms : 0.0, slot.spec_adaptive.champion());
++                } else {
++                    SLT_DBG(slot, "spec adaptive: unlearned round k = %d, v = %d, b = %d, t = %.3f ms\n",
++                            slot.spec_round_k, slot.spec_round_v, b, t_ms);
++                }
++                if (slot.spec_round_learn || slot.spec_adaptive.is_recovery_probe()) {
++                    slot.spec_adaptive.observe_acceptance((int32_t) n_accepted);
++                }
++                spec_round_log(slot, (int32_t) n_accepted, b, t_ms, true);
++                slot.spec_round_clear();
++            }
++
+             slot.print_timings_tg();
+ 
+             SLT_DBG(slot, "accepted %d/%d draft tokens, new n_tokens = %d\n", (int) n_accepted, (int) n_draft, slot.prompt.n_tokens());
+diff --git a/tools/server/server.cpp b/tools/server/server.cpp
+index 73762ddcb..27358b559 100644
+--- a/tools/server/server.cpp
++++ b/tools/server/server.cpp
+@@ -1,4 +1,5 @@
+ #include "server-connect.h"
++#include "course-search.h"
+ #include "server-context.h"
+ #include "server-http.h"
+ #include "server-models.h"
+@@ -987,7 +988,7 @@ static int server_run(common_params & params, int argc, char ** argv, server_rol
+     GGML_ABORT("invalid server role");
+ }
+ 
+-int llama_server(int argc, char ** argv) {
++static int llama_server_main(int argc, char ** argv) {
+     server_role role;
+ 
+     std::setlocale(LC_NUMERIC, "C");
+@@ -1020,6 +1021,10 @@ int llama_server(int argc, char ** argv) {
+     return result;
+ }
+ 
++int llama_server(int argc, char ** argv) {
++    return course_search::run(argc, argv, llama_server_main);
++}
++
+ int llama_server(common_params & params, int argc, char ** argv) {
+     // embedded in llama-cli: it handles the signals, and the model is resolved already
+     server_run_opts opts;
+diff --git a/tests/test-course-greedy-tie.cpp b/tests/test-course-greedy-tie.cpp
+new file mode 100644
+index 000000000..a5213c928
+--- /dev/null
++++ b/tests/test-course-greedy-tie.cpp
+@@ -0,0 +1,17 @@
++#include "llama.h"
++
++int main() {
++    llama_token_data logits[] = {{0, 1.0f, 0.0f}, {1, 3.0f, 0.0f}, {2, 3.0f, 0.0f}};
++    llama_token_data_array candidates{logits, 3, -1, false};
++    auto * greedy = llama_sampler_init_greedy();
++    llama_sampler_apply(greedy, &candidates);
++    GGML_ASSERT(candidates.selected >= 0);
++    const auto expected = candidates.data[candidates.selected].id;
++    llama_sampler_free(greedy);
++
++    auto * top_k = llama_sampler_init_top_k(1);
++    llama_sampler_apply(top_k, &candidates);
++    GGML_ASSERT(candidates.size == 1 && candidates.data[0].id == expected && expected == 1);
++    llama_sampler_free(top_k);
++    return 0;
++}

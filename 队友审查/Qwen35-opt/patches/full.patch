@@ -1,0 +1,189 @@
+--- a/tools/server/course-search.cpp
++++ b/tools/server/course-search.cpp
+@@ -61,6 +61,28 @@
+ };
+ 
+ search_state state;
++
++// Necessary condition only. Collisions cause extra searches, never lost matches.
++static std::array<uint64_t, 1024> suffix_bits;
++static int filtered = 0;
++static bool filtering = false;
++template<class T> static unsigned suffix_key(const T * end) {
++    unsigned h = 2166136261u;
++    for (int j = -min_suffix; j < 0; ++j) h = (h ^ unsigned(end[j])) * 16777619u;
++    return (h ^ (h >> 16)) & 65535u;
++}
++static bool impossible(const query & q) {
++    if (!filtering) return false;
++    const int len = q[3] / branch_radix;
++    const int n = q[3] % branch_radix;
++    for (int i = 0; i < n; ++i) {
++        if (len + i < min_suffix) continue;
++        const unsigned h = suffix_key(q.data() + 4 + len + i);
++        if (suffix_bits[h >> 6] & (uint64_t(1) << (h & 63))) return false;
++    }
++    ++filtered;
++    return true;
++}
+ 
+ int64_t elapsed_us(clock_type::time_point since) {
+     return std::chrono::duration_cast<std::chrono::microseconds>(clock_type::now() - since).count();
+@@ -282,6 +304,15 @@
+ 
+ void set_prompt(const std::vector<llama_token> & tokens) {
+     state.prompt = tokens;
++    filtered = 0;
++    filtering = state.kind == mode::overlap && std::getenv("OPT9_FILTER") != nullptr;
++    if (filtering) {
++        suffix_bits.fill(0);
++        for (size_t end = min_suffix; end <= tokens.size(); ++end) {
++            const unsigned h = suffix_key(tokens.data() + end);
++            suffix_bits[h >> 6] |= uint64_t(1) << (h & 63);
++        }
++    }
+     state.index.clear();
+     state.calls = state.hits = 0;
+     state.bytes = state.waited_us = state.work_us = 0;
+@@ -316,6 +347,14 @@
+     std::vector<llama_token> base(prompt.end() - std::min<size_t>(prompt.size(), max_suffix - 1), prompt.end());
+     base.push_back(anchor);
+     const auto q = make_query(base, draft.data(), (int) draft.size(), true);
++    if (impossible(q)) {
++        // Retain one empty match per branch so the caller consumes the lookup.
++        state.words = q[3] % branch_radix;
++        state.delayed = true;
++        state.message = q;
++        state.message[0] = 0;
++        return;
++    }
+     if (state.kind == mode::all_serial) {
+         state.message = q;
+         state.delayed = true;
+@@ -327,6 +366,7 @@
+ std::vector<match> finish() {
+     if (state.delayed) {
+         state.delayed = false;
++        if (state.message[0] == 0) return std::vector<match>(state.words);
+         dispatch(state.message);
+     }
+     if (!state.pending) {
+@@ -362,7 +402,9 @@
+     if (!ready()) {
+         return {};
+     }
+-    auto result = collect(make_query(history, nullptr, 0, false));
++    const auto q = make_query(history, nullptr, 0, false);
++    if (impossible(q)) return {};
++    auto result = collect(q);
+     return result.empty() ? std::vector<llama_token>{} : continuation(result[0], anchor, width);
+ }
+ 
+@@ -376,9 +418,9 @@
+ void report(int task) {
+     if (ready()) {
+         std::fprintf(stderr, "course_search task=%d workers=%d threads=%d calls=%d hits=%d "
+-                             "bytes=%lld exposed_wait_us=%lld worker_max_us=%lld\n",
++                             "bytes=%lld exposed_wait_us=%lld worker_max_us=%lld filtered=%d\n",
+                      task, state.workers, state.threads, state.calls, state.hits,
+-                     (long long) state.bytes, (long long) state.waited_us, (long long) state.work_us);
++                     (long long) state.bytes, (long long) state.waited_us, (long long) state.work_us, filtered);
+     }
+ }
+ 
+--- a/tools/server/server-context.cpp
++++ b/tools/server/server-context.cpp
+@@ -312,6 +312,20 @@
+     std::vector<std::vector<llama_token_data>> spec_draft_q;
+     llama_tokens spec_prompt;
+     bool course_active = false;
++    // Request-local hysteresis. Keep the original scheduler authoritative if enabled.
++    int opt_width = 8, opt_steps = 0, opt_ok = 0, opt_total = 0;
++    bool opt_dynamic = false;
++    void opt_feedback(size_t accepted, size_t tested) {
++        if (!opt_dynamic || !tested) return;
++        opt_ok += int(accepted);
++        opt_total += int(tested);
++        if (++opt_steps < 6) return;
++        int before = opt_width;
++        if (opt_ok * 100 < opt_total * 35) opt_width = std::max(4, opt_width - 2);
++        if (opt_ok * 100 > opt_total * 55) opt_width = std::min(8, opt_width + 2);
++        if (before != opt_width) std::fprintf(stderr, "opt9 width=%d accepted=%d tested=%d\n", opt_width,opt_ok,opt_total);
++        opt_steps = opt_ok = opt_total = 0;
++    }
+     bool course_prepared = false;
+     llama_tokens course_match;
+     std::vector<course_search::match> course_branches;
+@@ -467,6 +481,9 @@
+         SLT_DBG(*this, "%s", "\n");
+ 
+         course_active = false;
++        opt_dynamic = false;
++        opt_width = 8;
++        opt_steps = opt_ok = opt_total = 0;
+         course_prepared = false;
+         course_match.clear();
+         course_branches.clear();
+@@ -4041,7 +4058,7 @@
+                     } else {
+                         GGML_ASSERT(slot.spec_i_batch.empty());
+ 
+-                        int32_t n_draft_round       = n_draft_max;
++                        int32_t n_draft_round       = slot.opt_dynamic ? std::min(n_draft_max, slot.opt_width) : n_draft_max;
+                         bool    round_learn         = false;
+                         bool    round_explore       = false;
+                         bool    round_forced        = false;
+@@ -4103,7 +4120,7 @@
+ 
+                         common_speculative_get_draft_params(spec.get(), slot.id) = {
+                             /* .drafting = */ true,
+-                            /* .n_max    = */ adapt_enabled ? n_draft_round : n_draft_max,
++                            /* .n_max    = */ n_draft_round,
+                             /* .pos0     = */ slot.prompt.tokens.pos_next(),
+                             /* .id_last  = */ slot.sampled,
+                             /* .prompt   = */ &slot.spec_prompt,
+@@ -4605,7 +4622,15 @@
+                         alora_disabled_id = enabled_loras[0];
+                     }
+ 
+-                    bool do_checkpoint = params_base.n_ctx_checkpoints > 0;
++                    // One-shot text generation only. Keep decode rollback snapshots intact.
++                    // "keep" preserves all prefill boundaries, "merge" also removes checkpoint splits.
++                    static const char * policy = std::getenv("OPT9_PREFILL");
++                    const bool merge_tail = policy && std::string(policy) == "merge";
++                    const bool skip_save = policy && (merge_tail || std::string(policy) == "keep") &&
++                        !slot.task->params.cache_prompt && slot.task->type == SERVER_TASK_TYPE_COMPLETION &&
++                        !input_tokens.has_mtmd && slots.size() == 1 && slot.can_speculate() &&
++                        params_base.speculative.draft.n_max == 8 && slot.task->params.sampling.temp == 0.0f;
++                    bool do_checkpoint = params_base.n_ctx_checkpoints > 0 && !(skip_save && merge_tail);
+ 
+                     // make checkpoints only for completion tasks
+                     do_checkpoint = do_checkpoint && slot.task->type == SERVER_TASK_TYPE_COMPLETION;
+@@ -4804,7 +4829,9 @@
+                     // note: we create the checkpoint before calling llama_decode(), so the current batch is not
+                     //       yet processed and therefore it is not part of the checkpoint.
+                     if (do_checkpoint) {
+-                        create_checkpoint(slot, n_tokens_cur, pos_min, pos_max);
++                        if (!skip_save) {
++                            create_checkpoint(slot, n_tokens_cur, pos_min, pos_max);
++                        }
+                     }
+                 }
+ 
+@@ -5112,6 +5139,8 @@
+                             slot.task->type == SERVER_TASK_TYPE_COMPLETION) {
+                         course_search::set_prompt(prompt_tokens);
+                         slot.course_active = course_search::ready();
++                        slot.opt_dynamic = slot.course_active && !spec_adaptive_enabled() &&
++                            std::getenv("OPT9_DYNAMIC") != nullptr;
+                     }
+                     slot.spec_adaptive.reset(params_base.speculative.adaptive);
+                     slot.spec_round_clear();
+@@ -5293,6 +5322,7 @@
+             slot.prompt.tokens.keep_first(slot.prompt.n_tokens() - n_draft);
+             slot.prompt.tokens.insert({ids.begin(), ids.end() - 1});
+ 
++            slot.opt_feedback(n_accepted, n_draft);
+             slot.course_select(n_accepted, ids.back());
+             slot.sampled = ids.back(); // last accepted token
+             SLT_DBG(slot, "add accepted tokens: sampled=%d, ids.size=%zu, n_draft=%zu\n", slot.sampled, ids.size(), n_draft);
