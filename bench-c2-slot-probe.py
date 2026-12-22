@@ -62,7 +62,7 @@ def wait_health(proc, port):
     raise TimeoutError("startup")
 
 
-def run_round(order, round_no, out_dir, measure, kv_unified=False):
+def run_round(order, round_no, out_dir, measure, kv_unified=False, pair=None):
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         port = s.getsockname()[1]
@@ -95,14 +95,20 @@ def run_round(order, round_no, out_dir, measure, kv_unified=False):
                 warmup = {k: v.result() for k, v in jobs.items()}
             result["warmup"] = [{k: r[k] for k in ("index", "ttft", "pps", "elapsed")} for r in warmup.values()]
             # measured c2: request 0 then the selected follower (default follower 1, 379 tokens)
-            ready = Event()
-            with ThreadPoolExecutor(2) as pool:
-                g = make_runner(port, ready)
-                j0 = pool.submit(g, 0)
-                if not ready.wait(10):
-                    raise TimeoutError("first token measured")
-                j1 = pool.submit(g, measure)
-                rows = [j0.result(), j1.result()]
+            if pair:
+                with ThreadPoolExecutor(2) as pool:
+                    g = make_runner(port, Event())
+                    jobs = [pool.submit(g, i) for i in pair]
+                    rows = [j.result() for j in jobs]
+            else:
+                ready = Event()
+                with ThreadPoolExecutor(2) as pool:
+                    g = make_runner(port, ready)
+                    j0 = pool.submit(g, 0)
+                    if not ready.wait(10):
+                        raise TimeoutError("first token measured")
+                    j1 = pool.submit(g, measure)
+                    rows = [j0.result(), j1.result()]
             duration = max(r["elapsed"] for r in rows)
             result["measured"] = dict(
                 tps=sum(len(r["ids"]) for r in rows) / duration,
@@ -126,6 +132,7 @@ def main():
     parser.add_argument("--out", default="build/c2-slot-probe")
     parser.add_argument("--measure", type=int, default=1, choices=(1, 2, 3))
     parser.add_argument("--kv-unified", action="store_true")
+    parser.add_argument("--pair", default="", help="two follower indices, e.g. 1,2 (no req0)")
     args = parser.parse_args()
     out_dir = ROOT / args.out
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -135,9 +142,11 @@ def main():
         raise SystemExit("llama-server already running")
     all_results = []
     # A: 379-token follower first (slot1); B: 379-token follower last (slot3); C: 379 in slot2
-    for round_no, order in enumerate(([1, 2, 3], [2, 3, 1], [2, 1, 3]), 1):
+    pair = tuple(int(x) for x in args.pair.split(",")) if args.pair else None
+    orders = ([1, 2, 3],) if pair else ([1, 2, 3], [2, 3, 1], [2, 1, 3])
+    for round_no, order in enumerate(orders, 1):
         print(f"round {round_no} order {order}", flush=True)
-        r = run_round(order, round_no, out_dir, args.measure, args.kv_unified)
+        r = run_round(order, round_no, out_dir, args.measure, args.kv_unified, pair)
         all_results.append(r)
         print(json.dumps({k: r["measured"][k] for k in ("tps",)}, ensure_ascii=False),
               [(x["index"], round(x["pps"] or 0, 1)) for x in r["measured"]["rows"]],
